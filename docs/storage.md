@@ -1,0 +1,2 @@
+# Expanded storage
+Targets: 10,000 channels, 20,000 programmable contacts, 300,000 caller IDs, 250 zones. These are goals, not supported limits. Use 32-bit logical IDs, explicit little-endian serialization, bounded flash reads, record CRCs, indexed lookup, and transactional copy-on-write metadata. Reserve verified factory/calibration and recovery areas; no physical addresses are assigned yet. Audit legacy references, protocol encoders, counters, UI and CPS. Reject full storage without overwriting existing records. Test migration and power loss before hardware writes.

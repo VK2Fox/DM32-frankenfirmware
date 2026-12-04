@@ -1,0 +1,10 @@
+build/
+*.bin
+*.hex
+*.elf
+*.map
+*.dump
+*.bak
+*.btf
+*.BTF
+__pycache__/

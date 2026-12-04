@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "name": "RadioFoundry",
+      "candidate": "https://github.com/RadioFoundry/RadioFoundry",
+      "commit": null
+    },
+    {
+      "name": "Open25-DM32",
+      "candidate": "https://github.com/tylerwatt12/Open25-DM32",
+      "commit": null
+    },
+    {
+      "name": "RadioWorks",
+      "candidate": "https://github.com/w2wfp/radioworks",
+      "commit": null
+    },
+    {
+      "name": "DM32-NXDN-P25",
+      "candidate": "https://github.com/donttellmeimcute/DM32-nxdn-p25",
+      "commit": null
+    }
+  ]
+}
