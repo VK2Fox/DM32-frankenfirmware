@@ -1,0 +1,2 @@
+# Main codeplug expanded contacts
+Merge selected Pi-Star records directly into the main model; migrate the previous saved expanded workspace with toolbar button. Existing channels, settings and legacy contacts retained. Expanded Talkgroups view is paginated and read-only. Other editing tabs temporarily locked to avoid unsupported reference mutations. Legacy radio writes and legacy binary save blocked for expanded projects. Project JSON includes legacy binary projection and extension records; draft stores both. No radio transfer support. Browser round trip not yet verified.
