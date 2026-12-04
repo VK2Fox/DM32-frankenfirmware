@@ -1,0 +1,37 @@
+name: DM32 capacity development build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dm32-capacity.yml'
+      - 'tools/prepare_capacity_build.py'
+      - 'tools/capacity_budget.py'
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - run: python3 tools/capacity_budget.py
+      - run: python3 tools/prepare_capacity_build.py upstream/radiofoundry
+      - name: Compile modified firmware
+        working-directory: upstream/radiofoundry
+        run: |
+          git diff --check
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
+      - name: Package development evidence only
+        run: |
+          mkdir -p build/capacity
+          git -C upstream/radiofoundry diff > build/capacity/capacity.patch
+          test -s upstream/radiofoundry/build/dm32/rfoundry_dm32.bin
+          test "$(stat -c%s upstream/radiofoundry/build/dm32/rfoundry_dm32.bin)" -le 901120
+          sha256sum upstream/radiofoundry/build/dm32/rfoundry_dm32.bin > build/capacity/image.sha256
+          python3 tools/capacity_budget.py > build/capacity/budget.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-capacity-development-evidence
+          path: build/capacity/
