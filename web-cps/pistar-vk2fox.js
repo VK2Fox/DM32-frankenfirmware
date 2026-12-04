@@ -3,6 +3,7 @@ import { LIMITS } from "../codeplug/records.js";
 import { newContact } from "../codeplug/model.js";
 import { ID_RANGES } from "../codeplug/contactmodes.js";
 import { newFolder, FOLDERS_MAX } from "../codeplug/contactfolders.js";
+import { readLibrary,storeLibrary,filterLibrary,totals } from "./pistar-library.js";
 const modes=["dmr","p25","nxdn"];
 const label=m=>m.toUpperCase();
 const nameFor=(s,id)=>String(s||id).replace(/[^\x20-\x7e]/g,"?").trim().slice(0,LIMITS.name)||String(id);
@@ -45,6 +46,27 @@ export function openPiStar(api){
   for(const c of p.candidates)m.contacts.push(newContact({...c,...(folder?{folder}:{})}));
  });
  close();api.say("Imported "+p.candidates.length+" "+label(md)+" talkgroups into the current workspace. "+p.overflow+" exceeded capacity; "+p.duplicate+" duplicates skipped. Review and Write Radio when ready.","ok");
- },()=>{closed=true});
+ },()=>{closed=true},{cancel:"Close"});
  load();
+}
+
+export function openLibrary(api){
+ const {h,button}=api;
+ const mode=h("select",{},h("option",{value:""},"All modes"),...["DMR","P25","NXDN","DSTAR","YSF","M17"].map(m=>h("option",{value:m},m)));
+ const network=h("select",{},h("option",{value:""},"All networks"));
+ const query=h("input",{type:"search",placeholder:"Search saved entries"});
+ const status=h("p",{role:"status"},"Opening stored library…"),summary=h("p",{class:"small"}),body=h("tbody",{}),pageLabel=h("span",{}),prev=button("Previous",()=>{page--;draw()}),next=button("Next",()=>{page++;draw()});
+ let saved=[],page=0,closed=false,busy=false;
+ const selected=()=>filterLibrary(saved,mode.value,network.value,query.value);
+ function draw(){
+  const rows=selected(),pages=Math.max(1,Math.ceil(rows.length/100));page=Math.max(0,Math.min(page,pages-1));
+  summary.textContent="Stored: "+saved.length+" | "+Object.entries(totals(saved)).map(([m,n])=>m+": "+n).join(" · ")+" | Matching: "+rows.length;
+  body.replaceChildren(...rows.slice(page*100,page*100+100).map(r=>h("tr",{},...["protocol","network","kind","address","name"].map(k=>h("td",{},String(r[k]??""))))));
+  pageLabel.textContent=" Page "+(page+1)+" of "+pages+" ";prev.disabled=page===0;next.disabled=page>=pages-1;
+ }
+ function networks(){network.replaceChildren(h("option",{value:""},"All networks"),...[...new Set(filterLibrary(saved,mode.value).map(r=>r.network))].sort().map(n=>h("option",{value:n},n)));page=0;draw()}
+ async function load(){if(busy)return;busy=true;try{status.textContent="Fetching complete Pi-Star listings…";const res=await fetch("/api/directory",{cache:"no-cache"});if(!res.ok)throw Error("HTTP "+res.status);const data=await res.json();if(!Array.isArray(data.rows)||!Array.isArray(data.report))throw Error("Invalid directory response");const incoming=filterLibrary(data.rows,mode.value,network.value);saved=await storeLibrary(incoming);if(closed)return;const missing=data.report.filter(r=>r.status!=="fresh");status.textContent="Received "+data.rows.length+" entries; saved "+incoming.length+" matching entries. "+(missing.length?"Incomplete sources: "+missing.map(r=>r.protocol+"/"+r.network).join(", "):"All configured sources reported success.");networks()}catch(e){if(!closed)status.textContent="Import failed: "+e.message}finally{busy=false}}
+ mode.onchange=networks;network.onchange=()=>{page=0;draw()};query.oninput=()=>{page=0;draw()};
+ api.dialog("Pi-Star Talkgroup Library",[h("p",{},"Full browser library, independent of the radio's 1,024 slots. Select All modes and All networks to store every returned entry. No radio writes."),h("label",{},"Mode ",mode),h("label",{},"Network ",network),button("Import and store all matching TGs",load,{primary:true}),status,summary,h("label",{},"Search ",query),h("div",{style:"overflow:auto;max-height:45vh"},h("table",{},h("thead",{},h("tr",{},...["Mode","Network","Type","ID","Name"].map(x=>h("th",{},x)))),body)),h("div",{},prev,pageLabel,next),button("Export saved library JSON",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:"application/json"}));const a=h("a",{href:url,download:"pistar-library.json"});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}),button("Add to radio codeplug (limited)",()=>openPiStar(api))],null,()=>{},()=>{closed=true},{cancel:"Close"});
+ readLibrary().then(rows=>{if(closed||busy)return;saved=rows;status.textContent="Saved library loaded. Use Import to refresh.";networks()}).catch(e=>{if(!closed)status.textContent="Storage error: "+e.message});
 }

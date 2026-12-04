@@ -30,11 +30,14 @@ def build(out):
             editor.write_bytes(original_editor)
             flasher.write_bytes(original_flasher)
             importer.unlink(missing_ok=True)
+            (editor.parent/"pistar-library.js").unlink(missing_ok=True)
         shutil.copy2(src/"LICENSE",engine/"UPSTREAM-LICENSE.txt")
         run(sys.executable,str(ROOT/"tools/customize_engine.py"),str(engine))
         assert "Auto import Pi-Star TGs" in (engine/"static/js/editor/app.js").read_text()
         assert "pistar-vk2fox.js?v=" in (engine/"static/js/editor/app.js").read_text()
         assert (engine/"static/js/editor/pistar-vk2fox.js").is_file()
+        assert (engine/"static/js/editor/pistar-library.js").is_file()
+        assert "Pi-Star Library" in (engine/"static/js/editor/app.js").read_text()
         import urllib.request, hashlib
         release_dir=engine/"firmware"
         release_dir.mkdir(exist_ok=True)
