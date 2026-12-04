@@ -1,0 +1,2 @@
+# Acknowledgements
+The web CPS and loader are based on W2WFP RadioWorks v1.3.0 and the RadioFoundry authors (MIT). Original source notices and the upstream licence are retained. VK2FOX supplies the presentation and integration. The pinned Open25 and DM32-NXDN-P25 sources are development references, not integrated hardware features; see their individual licences, including GPL-3.0 for DM32-NXDN-P25. Pi-Star supplies the external directory listings. No endorsement is implied.

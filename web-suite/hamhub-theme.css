@@ -1,0 +1,19 @@
+/* VK2FOX Ham Hub theme */
+:root,:root[data-theme="dark"],:root[data-theme="light"],:root:not([data-theme="light"]){color-scheme:dark;--bg:#090f19;--panel:#131e2d;--surface:#131e2d;--surface-2:#0b1421;--border:#2b3c50;--text:#e8f1fa;--muted:#a1b5c9;--faint:#879eb2;--accent:#55d8dc;--accent-text:#07141b;--accent-soft:#192b3d;--link:#55d8dc;--focus:#55d8dc;--code-bg:#0b1421;--ok:#6fd08d;--ok-soft:#173322;--warn:#f0c060;--warn-soft:#3a2f14;--bad:#ff8a7a;--bad-soft:#3d1a17;--info-soft:#192b3d;--font-sans:system-ui,-apple-system,Segoe UI,Arial,sans-serif;--font-size:16px;--line:1.5;--h1:clamp(1.6rem,4vw,2.4rem);--radius:12px;--radius-sm:8px;--wrap:1600px;--gutter:20px;--shadow:none}
+html{background:var(--bg);min-height:100%}
+body{margin:0;background:radial-gradient(ellipse at top,#173149 0%,var(--bg) 65%) fixed;color:var(--text);font:16px/1.5 var(--font-sans)}
+.vk-header{background:#0b1421b8;border-bottom:1px solid var(--border)}
+.vk-top{max-width:1100px;margin:auto;padding:24px 20px;display:flex;align-items:center;gap:13px}
+.vk-symbol{font-size:32px;color:var(--accent)}
+.vk-title{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;line-height:1.15}
+.vk-sub{color:var(--muted);margin:5px 0 0}
+.vk-nav,.nav{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px;max-width:1200px;margin:auto;width:100%}
+.vk-nav a,.nav a{display:block;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;font-weight:600;transition:transform .15s,border-color .15s,background .15s}
+.vk-nav a:hover,.nav a:hover,.vk-nav a:focus-visible,.nav a:focus-visible{transform:translateY(-3px);border-color:var(--accent);background:#192b3d}
+.vk-nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent)}
+.vk-notice{padding:12px 16px;border:1px solid var(--border);border-left:4px solid var(--warn);border-radius:12px;background:var(--panel);margin:16px auto;max-width:1560px;color:var(--muted)}
+.page-codeplug .wrap,.page-flash .wrap{max-width:1600px}
+.ed-tabs{flex-wrap:wrap}.ed-tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.site-footer{background:#0b1421b8;color:var(--muted)}
+.vk-credits{max-width:1100px;margin:20px auto;padding:16px 20px;color:var(--muted);font-size:.88rem}.vk-credits a{color:var(--accent)}
+@media(max-width:550px){.vk-top{padding:20px}.vk-nav,.nav{gap:8px;padding:12px}.vk-notice{margin:12px}}

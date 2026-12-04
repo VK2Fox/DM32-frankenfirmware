@@ -25,6 +25,7 @@ def build(out):
         for name in ("cps.html","cps.js"):
             shutil.copy2(ROOT/"web-cps"/name,staged/name)
         shutil.copy2(ROOT/"web-flasher/loader.js",staged/"loader.js")
+        shutil.copy2(ROOT/"web-suite/hamhub-theme.css",staged/"hamhub-theme.css")
         (staged/"engine-info.json").write_text(json.dumps({"engine":"RadioWorks v1.3.0 with VK2FOX interface","frankenfirmware_write_supported":False,"firmware_release_included":False},indent=2))
         # No experimental release images or private dumps are staged.
         for p in staged.rglob("*"):
