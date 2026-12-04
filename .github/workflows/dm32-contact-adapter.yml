@@ -1,0 +1,31 @@
+name: DM32 expanded contact adapter build
+on:
+  push:
+    paths:
+      - 'tools/prepare_contact_firmware.py'
+      - '.github/workflows/dm32-contact-adapter.yml'
+      - 'firmware/storage/expanded_contacts.*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - run: python3 tools/prepare_capacity_build.py upstream/radiofoundry
+      - run: python3 tools/prepare_contact_firmware.py upstream/radiofoundry
+      - working-directory: upstream/radiofoundry
+        run: |
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
+      - run: |
+          mkdir -p build/contact-adapter
+          git -C upstream/radiofoundry diff > build/contact-adapter/adapter.patch
+          cp firmware/storage/expanded_contacts.[ch] build/contact-adapter/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-contact-adapter-development-source
+          path: build/contact-adapter/
