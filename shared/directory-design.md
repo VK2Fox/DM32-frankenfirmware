@@ -1,0 +1,2 @@
+# Logical directory design (draft)
+Each destination has a stable record ID, protocol, kind, display name, typed address and optional system/network scope. Define protocol-specific validation before encoding. The directory index filters by protocol and kind; menus are views, not fixed flash partitions. Contact identity and reference identity are distinct. Caller-ID records and RX group lists use separate logical collections. No binary format or physical flash region is authorised by this draft. See docs/digital-directory.md.
