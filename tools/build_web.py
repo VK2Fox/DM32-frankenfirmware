@@ -19,6 +19,7 @@ def build(out):
         shutil.copy2(src/"LICENSE",engine/"UPSTREAM-LICENSE.txt")
         run(sys.executable,str(ROOT/"tools/customize_engine.py"),str(engine))
         run(sys.executable,str(ROOT/"tools/pin_loader.py"),str(engine))
+        run(sys.executable,str(ROOT/"tools/install_pistar_import.py"),str(engine))
         import urllib.request, hashlib
         release_dir=engine/"firmware"
         release_dir.mkdir(exist_ok=True)
