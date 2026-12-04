@@ -4,6 +4,7 @@ import hashlib,json,pathlib,re,sys,urllib.request
 REPO="VK2Fox/DM32-frankenfirmware"
 BASE="https://api.github.com/repos/"+REPO+"/releases"
 known={
+ "v0.0.4-alpha":("Experimental alpha — hardware unverified","Maps native DMR contacts into the main radio Contacts list, up to 20,000 slots when initialized. Serial engineering transfer only; P25/NXDN storage not selectable."),
  "v0.0.3-alpha":("Experimental alpha — hardware unverified","Adds an engineering serial transfer protocol for slots 1,025–20,000. Main radio contact menus and normal CPS Write Radio remain limited to 1,024. Use at own risk."),
  "v0.0.1-alpha":("Experimental alpha — hardware unverified","Initial scalable channel-bank tracking. Original 1,024 contacts and channels; no expanded storage transfer."),
  "v0.0.2-alpha.1":("Experimental alpha — hardware unverified","Adds VK2FOX About identification and read-only contact extension header diagnostic. Still 1,024 contacts; expanded transfers are not enabled.")
