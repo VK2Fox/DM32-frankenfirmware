@@ -8,3 +8,4 @@ build/
 *.btf
 *.BTF
 __pycache__/
+directory-local/
