@@ -1,0 +1,2 @@
+# Expanded CPS contact workspace
+Adds selected library rows to an independent persistent 20,000-slot contact table. Deduplicates by mode and numeric ID, reports unsupported rows and overflow. Export is versioned JSON contacts only, not a binary radio codeplug. Legacy radio Write Radio still operates on the separate legacy model, and cannot transfer the expanded table. No radio firmware change. Tests verify synthetic 20,000-slot capacity and distinct modes.
