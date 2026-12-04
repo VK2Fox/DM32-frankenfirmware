@@ -25,3 +25,21 @@ for(let id of ["network","search","favorites","showHidden"])$(id).oninput=()=>{p
 for(let id of ["defaults","custom"])$(id).onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>32*1024*1024)throw Error("CSV exceeds 32 MiB browser limit");let rows=D.parseCSV(await f.text()).map(r=>D.normalize(r,id==="custom"));if(id==="defaults")defaults=rows;else{let map=new Map(custom.map(r=>[D.key(r),r]));for(let r of rows)map.set(D.key(r),r);custom=[...map.values()];save()}page=0;render();status("Loaded "+rows.length+" "+id+" entries.")}catch(err){status("Import rejected: "+err.message)}finally{e.target.value=""}};
 $("exportCustom").onclick=()=>download("custom.csv",custom);$("exportMerged").onclick=()=>download("directory.csv",D.merge(defaults,custom));$("clearCustom").onclick=()=>{if(confirm("Remove all local custom overrides? Export a backup first.")){custom=[];save();status("Custom changes cleared.")}};
 kinds();render();
+let loading=false,manualRevision=0;
+$("defaults").addEventListener("change",()=>{manualRevision++});
+async function autoDefaults(){
+ if(loading)return;loading=true;const rev=manualRevision;$("refreshDefaults").disabled=true;status("Loading Pi-Star listings...");
+ try {
+  const response=await fetch("/api/directory",{cache:"no-cache"});
+  if(!response.ok)throw Error("Directory service returned "+response.status);
+  const data=await response.json();if(!Array.isArray(data.rows)||!Array.isArray(data.report))throw Error("Invalid directory response");
+  let rows=[],invalid=0;for(const r of data.rows){try{rows.push(D.normalize(r))}catch(e){invalid++}}
+  if(!rows.length)throw Error("No usable listings returned");
+  if(rev!==manualRevision)return;
+  defaults=rows;page=0;render();
+  const failed=data.report.filter(r=>r.status!=="fresh").map(r=>r.network+" ("+r.status+")");
+  status("Loaded "+rows.length+" listings automatically."+ (invalid?" "+invalid+" invalid records skipped.":"")+(failed.length?" Unavailable or cached: "+failed.join(", "):""));
+ }catch(e){status("Automatic directory load failed: "+e.message+". Existing entries retained; CSV import remains available.")}
+ finally{loading=false;$("refreshDefaults").disabled=false}
+}
+$("refreshDefaults").onclick=autoDefaults;autoDefaults();
