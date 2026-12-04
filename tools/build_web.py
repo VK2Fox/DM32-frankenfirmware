@@ -11,10 +11,13 @@ def build(out):
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         staged=pathlib.Path(tmp)/"frankenfirmware"
         staged.mkdir()
-        shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md"))
+        shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")
         shutil.copy2(ROOT/"web-flasher/index.html",staged/"flash.html")
+        for name in ("cps.html","cps.js"):
+            shutil.copy2(ROOT/"web-cps"/name,staged/name)
+        shutil.copy2(ROOT/"web-flasher/loader.js",staged/"loader.js")
         (staged/"engine-info.json").write_text(json.dumps({"engine":"Frankenfirmware offline preview","frankenfirmware_write_supported":False,"firmware_release_included":False},indent=2))
         # No experimental release images or private dumps are staged.
         for p in staged.rglob("*"):

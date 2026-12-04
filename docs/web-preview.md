@@ -1,0 +1,2 @@
+# Web CPS and loader preview
+CPS supports offline channel and zone planning, stable slots, validation, local persistence and JSON import/export. Directory remains a separate protocol-specific editor. Radio read/write and firmware install are disabled. Loader verifies size, manifest fields and SHA-256 only, not signature or radio compatibility. The successful upstream baseline build is not a Frankenfirmware beta. No hardware transport, channel destination binding or codeplug encoder is included.
