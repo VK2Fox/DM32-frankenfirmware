@@ -9,6 +9,7 @@ def replace(old,new):
  if s.count(old)!=1: raise RuntimeError("Unexpected upstream loader source: "+old)
  s=s.replace(old,new,1)
 replace("function startView() {", """let vkRelease = null;
+let vkAccepted = null;
 let vkCatalog = null;
 async function vkReleases() {
  if(vkCatalog)return vkCatalog;
@@ -30,7 +31,7 @@ function startView() {
  h("p",{},r.description),
  h("p",{class:"small"},r.installable?("DM32 · "+r.bytes.toLocaleString()+" bytes · "+r.contacts+" contacts"):"Not available for web installation"),
  h("a",{href:r.url,target:"_blank",rel:"noopener"},"Release notes")," ",
- button("Select "+r.tag,()=>{vkRelease=r;S.task="install";S.step=0;render()},{primary:true,disabled:!r.installable}))),
+ button("Select "+r.tag,()=>{vkRelease=r;vkAccepted=null;S.firmware=null;S.task="install";S.step=0;render()},{primary:true,disabled:!r.installable}))),
  h("p",{class:"small muted"},"Stability descriptions are based on release metadata and documented testing, not inferred from version numbers.")));
  }catch(e){if(out.isConnected)out.replaceChildren(notice(e.message,"bad"))}})();
  return out;
@@ -57,12 +58,21 @@ replace("function buildView() {", """function buildView() {
    if(!out.isConnected)return;
    S.firmware={manifest,image,source:"VK2FOX Frankenfirmware "+r.tag,origin:"own",board};
    out.replaceChildren(panel("Selected firmware",notice("Verified "+r.tag+" — "+r.bytes.toLocaleString()+" bytes.","ok"),h("p",{},r.stability+": "+r.description),h("p",{},"Continue to the original device checks and backup procedure.")));
-   forward(button("Continue",()=>next(),{primary:true}));
+   const agree=h("input",{type:"checkbox",checked:false});
+   const proceed=button("Continue",()=>{if(!agree.checked)return;vkAccepted=r.tag+":"+r.sha256;next()},{primary:true,disabled:true});
+   agree.addEventListener("change",()=>{proceed.disabled=!agree.checked;if(!agree.checked)vkAccepted=null});
+   out.append(panel("USE AT OWN RISK",notice("Experimental firmware can render the radio unusable or erase settings, contacts, calibration or other data. Hardware validation is incomplete. Verify your recovery method and retain a complete backup before proceeding.","warn"),h("label",{},agree," I understand the risks, have backed up my radio and accept responsibility for installing this release.")));
+   forward(proceed);
   }catch(e){if(out.isConnected){out.replaceChildren(notice(e.message,"bad"));forward(null)}}
  })();
  return out;
 }
 function upstreamBuildViewUnused() {""")
+replace("function writeView() {", """function writeView() {
+ if(!S.sim && (!vkRelease || vkAccepted!==vkRelease.tag+":"+vkRelease.sha256 || !S.firmware || S.firmware.manifest.version!==vkRelease.tag)){
+  S.forward(null);return panel("Risk acknowledgement required",notice("Return to release selection and verify the selected image and acknowledge the risks before installing.","bad"));
+ }
+""")
 replace("S.data = await loadData();", """S.data = await loadData();
   S.data.radios=S.data.radios.filter(r=>r.flash.board==="dm32");
   if(S.data.radios.length!==1)throw Error("DM32 board registry unavailable");""")

@@ -1,0 +1,73 @@
+name: Publish DM32 extension transfer alpha
+on:
+  push:
+    paths:
+      - '.github/workflows/extension-alpha-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dm32-alpha3-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - run: python3 tools/prepare_capacity_build.py upstream/radiofoundry
+      - run: python3 tools/prepare_contact_firmware.py upstream/radiofoundry
+      - run: python3 tools/prepare_contact_test_ui.py upstream/radiofoundry
+      - run: python3 tools/prepare_extension_protocol.py upstream/radiofoundry
+      - run: cc -std=c11 -Wall -Wextra -Werror firmware/storage/expanded_contacts.c tests/test_expanded_contacts.c -o /tmp/contacts && /tmp/contacts
+      - name: Compile DM32 engineering alpha
+        working-directory: upstream/radiofoundry
+        run: |
+          git diff --check
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
+      - name: Package alpha
+        run: |
+          mkdir -p build/alpha
+          python3 - <<'PY'
+          import pathlib, hashlib, json, os
+          source=pathlib.Path("upstream/radiofoundry/build/dm32/rfoundry_dm32.bin")
+          data=source.read_bytes()
+          assert 0<len(data)<=901120
+          out=pathlib.Path("build/alpha")
+          name="dm32-frankenfirmware-v0.0.3-alpha.bin"
+          (out/name).write_bytes(data)
+          digest=hashlib.sha256(data).hexdigest()
+          (out/"SHA256SUMS.txt").write_text(digest+"  "+name+"\n")
+          (out/"manifest.json").write_text(json.dumps({"board":"dm32","version":"v0.0.3-alpha","application_base":"0x0300C000","codec_slot":"0x030E8000","bytes":len(data),"sha256":digest,"source_commit":os.environ["GITHUB_SHA"],"extension_diagnostic":True,"extension_protocol":1,"extension_slots":18976,"risk_acknowledgement_required":True,"upstream_commit":"72242ab0cea6bb463863e0fa5aa0bb4f8187b548","channels":1024,"contacts":1024,"hardware_tested":False,"codec_included":False,"release_eligible":False},indent=2)+"\n")
+          PY
+          git -C upstream/radiofoundry diff > build/alpha/capacity.patch
+          cp firmware/storage/expanded_contacts.[ch] build/alpha/
+          cp tools/extension_serial.py build/alpha/
+          cp upstream/radiofoundry/LICENSE build/alpha/UPSTREAM-LICENSE.txt
+          cat > build/alpha/TESTING.txt <<'EOF'
+          USE AT OWN RISK. Engineering alpha for DM32UV only; hardware unverified.
+          Adds an engineering D F3 extension transfer protocol for slots 1025–20000.
+          Existing radio menus and normal CPS Write Radio still support 1024 contacts.
+          Do not use an expanded codeplug with the legacy writer. Serial engineering tool only.
+          Native region must be wholly erased before explicit initialization; foreign data refused.
+          No automatic initialization, no automatic overwrite of occupied extension slots in host tool.
+          Back up firmware, codeplug and calibration and verify recovery before installation.
+          Raw application binary, not a vendor updater. No proprietary codec included.
+          First test boot and existing data. Probe extension status before any writes.
+          For bench testing only, use extension_serial.py with pyserial and the correct serial port.
+          Read-only probe: python extension_serial.py PORT --probe
+          Do not initialize or write without a verified recovery method and explicit risk acknowledgement.
+          No radio menu integration yet; extension readback is not proof of on-air functionality.
+          Report results at https://github.com/VK2Fox/DM32-frankenfirmware/issues
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-v0.0.3-alpha
+          path: build/alpha/
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.0.3-alpha build/alpha/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "DM32 Frankenfirmware v0.0.3-alpha – experimental extension transfer" --notes-file build/alpha/TESTING.txt
