@@ -10,6 +10,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: git submodule update --init --recursive upstream/radioworks-web
+      - run: pip install -r upstream/radioworks-web/site/requirements.txt
       - run: python tools/build_web.py --zip build/VK2FOX-Frankenfirmware-Web.zip
       - uses: actions/upload-artifact@v4
         with:

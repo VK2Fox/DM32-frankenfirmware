@@ -11,6 +11,13 @@ def build(out):
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         staged=pathlib.Path(tmp)/"frankenfirmware"
         staged.mkdir()
+        src=ROOT/"upstream/radioworks-web"
+        actual=subprocess.check_output(["git","-C",str(src),"rev-parse","HEAD"],text=True).strip()
+        if actual!=PIN: raise RuntimeError("RadioWorks engine pin mismatch")
+        engine=staged/"engine"
+        run(sys.executable,str(src/"site/build.py"),"--out",str(engine),"--repo-url","https://github.com/w2wfp/radioworks","--ref","v1.3.0",cwd=src)
+        shutil.copy2(src/"LICENSE",engine/"UPSTREAM-LICENSE.txt")
+        run(sys.executable,str(ROOT/"tools/customize_engine.py"),str(engine))
         shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")
@@ -18,7 +25,7 @@ def build(out):
         for name in ("cps.html","cps.js"):
             shutil.copy2(ROOT/"web-cps"/name,staged/name)
         shutil.copy2(ROOT/"web-flasher/loader.js",staged/"loader.js")
-        (staged/"engine-info.json").write_text(json.dumps({"engine":"Frankenfirmware offline preview","frankenfirmware_write_supported":False,"firmware_release_included":False},indent=2))
+        (staged/"engine-info.json").write_text(json.dumps({"engine":"RadioWorks v1.3.0 with VK2FOX interface","frankenfirmware_write_supported":False,"firmware_release_included":False},indent=2))
         # No experimental release images or private dumps are staged.
         for p in staged.rglob("*"):
             if p.is_file() and p.stat().st_size>25*1024*1024: raise RuntimeError("Cloudflare asset too large: "+str(p))
