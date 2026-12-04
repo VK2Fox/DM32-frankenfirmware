@@ -10,3 +10,6 @@
 [submodule "upstream/dm32-nxdn-p25"]
 	path = upstream/dm32-nxdn-p25
 	url = https://github.com/donttellmeimcute/DM32-nxdn-p25.git
+[submodule "upstream/radioworks-web"]
+	path = upstream/radioworks-web
+	url = https://github.com/w2wfp/radioworks.git

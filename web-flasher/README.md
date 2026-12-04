@@ -1,2 +1,2 @@
-# Web flasher
-Planned: hardware identification, verified backup, checksum verification and recovery. Disabled until board layout and protocol are verified.
+# Flasher
+The web bundle includes the pinned RadioWorks v1.3.0 installer engine, with its existing procedures, as a legacy tool. No Frankenfirmware flash target or release is enabled. Do not point upstream installer at unverified Frankenfirmware images. Implement board/revision identification, capability checks, verified recovery and a release manifest before adding new targets. See tools/build_web.py.
