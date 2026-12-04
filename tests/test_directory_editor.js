@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"),D=require("../web-cps/directory-core.js");
+const a=D.normalize({protocol:"DMR",network:"BrandMeister",kind:"talkgroup",address:"00101",name:'Test, "one"',description:"line\nnext"});
+const b=D.normalize({...a,protocol:"P25",network:"Local",name:"Other"});
+assert.equal(a.address,"101");assert.equal(D.merge([a,b],[]).length,2);
+assert.deepEqual(D.parseCSV(D.csv([a,b])),[a,b]);
+assert.equal(D.merge([a,b],[{...a,hidden:"1"}]).length,1);
+assert.equal(D.merge([a],[{...a,name:"Custom"}])[0].name,"Custom");
+assert.equal(D.merge([a],[{...a,hidden:"1"}],true).length,1);
+assert.throws(()=>D.normalize({...a,address:"16777216"}));
+assert.throws(()=>D.parseCSV('protocol,network,kind,address,name\n"bad'));
+assert.equal(D.normalize({protocol:"DSTAR",network:"REF",kind:"reflector",address:"ref001",module:"c",name:"Reflector"}).module,"C");
+assert.equal(D.normalize({protocol:"YSF",network:"YSF",kind:"room",address:"00001",name:"Room"}).address,"00001");
+const many=Array.from({length:20000},(_,i)=>({...a,address:String(i+1)}));
+assert.equal(D.merge(many,[]).length,20000);
+console.log("Directory editor tests passed");

@@ -8,3 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/test_pistar_directory.py
+      - run: node tests/test_directory_editor.js
+      - run: node --check web-cps/directory-ui.js
