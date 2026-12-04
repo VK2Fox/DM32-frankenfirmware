@@ -1,24 +1,28 @@
 {
   "sources": [
     {
-      "name": "RadioFoundry",
-      "candidate": "https://github.com/RadioFoundry/RadioFoundry",
-      "commit": null
+      "name": "radiofoundry",
+      "url": "https://github.com/RadioFoundry/RadioFoundry.git",
+      "commit": "72242ab0cea6bb463863e0fa5aa0bb4f8187b548",
+      "license": "MIT"
     },
     {
-      "name": "Open25-DM32",
-      "candidate": "https://github.com/tylerwatt12/Open25-DM32",
-      "commit": null
+      "name": "open25",
+      "url": "https://github.com/tylerwatt12/Open25-DM32.git",
+      "commit": "2fd63797835168a281f5732d6185647d50639488",
+      "license": "MIT"
     },
     {
-      "name": "RadioWorks",
-      "candidate": "https://github.com/w2wfp/radioworks",
-      "commit": null
+      "name": "radioworks",
+      "url": "https://github.com/w2wfp/radioworks.git",
+      "commit": "273bde6260eaa039bf62c7e9261194b9d29addef",
+      "license": "MIT"
     },
     {
-      "name": "DM32-NXDN-P25",
-      "candidate": "https://github.com/donttellmeimcute/DM32-nxdn-p25",
-      "commit": null
+      "name": "dm32-nxdn-p25",
+      "url": "https://github.com/donttellmeimcute/DM32-nxdn-p25.git",
+      "commit": "f72c12bdd51845379db373ddcb5a7e7f4395e67c",
+      "license": "GPL-3.0"
     }
   ]
 }

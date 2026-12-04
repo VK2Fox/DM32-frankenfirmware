@@ -1,0 +1,12 @@
+[submodule "upstream/radiofoundry"]
+	path = upstream/radiofoundry
+	url = https://github.com/RadioFoundry/RadioFoundry.git
+[submodule "upstream/open25"]
+	path = upstream/open25
+	url = https://github.com/tylerwatt12/Open25-DM32.git
+[submodule "upstream/radioworks"]
+	path = upstream/radioworks
+	url = https://github.com/w2wfp/radioworks.git
+[submodule "upstream/dm32-nxdn-p25"]
+	path = upstream/dm32-nxdn-p25
+	url = https://github.com/donttellmeimcute/DM32-nxdn-p25.git
