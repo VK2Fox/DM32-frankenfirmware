@@ -1,0 +1,66 @@
+name: Publish DM32 contact adapter test alpha
+on:
+  push:
+    paths:
+      - '.github/workflows/contact-alpha-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dm32-alpha2-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - run: python3 tools/prepare_capacity_build.py upstream/radiofoundry
+      - run: python3 tools/prepare_contact_firmware.py upstream/radiofoundry
+      - run: python3 tools/prepare_contact_test_ui.py upstream/radiofoundry
+      - name: Compile DM32 engineering alpha
+        working-directory: upstream/radiofoundry
+        run: |
+          git diff --check
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
+      - name: Package alpha
+        run: |
+          mkdir -p build/alpha
+          python3 - <<'PY'
+          import pathlib, hashlib, json, os
+          source=pathlib.Path("upstream/radiofoundry/build/dm32/rfoundry_dm32.bin")
+          data=source.read_bytes()
+          assert 0<len(data)<=901120
+          out=pathlib.Path("build/alpha")
+          name="dm32-frankenfirmware-v0.0.2-alpha.1.bin"
+          (out/name).write_bytes(data)
+          digest=hashlib.sha256(data).hexdigest()
+          (out/"SHA256SUMS.txt").write_text(digest+"  "+name+"\n")
+          (out/"manifest.json").write_text(json.dumps({"board":"dm32","version":"v0.0.2-alpha.1","application_base":"0x0300C000","codec_slot":"0x030E8000","bytes":len(data),"sha256":digest,"source_commit":os.environ["GITHUB_SHA"],"extension_diagnostic":True,"upstream_commit":"72242ab0cea6bb463863e0fa5aa0bb4f8187b548","channels":1024,"contacts":1024,"hardware_tested":False,"codec_included":False,"release_eligible":False},indent=2)+"\n")
+          PY
+          git -C upstream/radiofoundry diff > build/alpha/capacity.patch
+          cp firmware/storage/expanded_contacts.[ch] build/alpha/
+          cp upstream/radiofoundry/LICENSE build/alpha/UPSTREAM-LICENSE.txt
+          cat > build/alpha/TESTING.txt <<'EOF'
+          Engineering alpha: DM32UV only. Not hardware-tested. Contact capacity remains 1024.
+          Adds VK2FOX identification in About and a read-only native extension header diagnostic in Codeplug info.
+          No extension initialization, expanded import, or expanded CPS transfer is enabled.
+          Raw application binary, not a vendor updater. No proprietary codec included.
+          Back up stock firmware, codeplug and calibration and verify recovery before testing.
+          Use only a compatible installer preserving the bootloader and codec; do not force a rejected image.
+          Check Settings > Advanced > About for VK2FOX 0.0.2-a1 and Codeplug info for Ext header.
+          Record erased, FFCT v1, other data, or unreadable. Erased header does not establish that all native flash is blank.
+          Verify existing channels, contacts, caller ID database, keypad, display and reboot. Use dummy load for RF tests.
+          Do not attempt an expanded codeplug write. Retain the original backup and report results.
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-v0.0.2-alpha.1
+          path: build/alpha/
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.0.2-alpha.1 build/alpha/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "DM32 Frankenfirmware v0.0.2-alpha.1 – read-only contact adapter test" --notes-file build/alpha/TESTING.txt
