@@ -15,11 +15,26 @@ def build(out):
         actual=subprocess.check_output(["git","-C",str(src),"rev-parse","HEAD"],text=True).strip()
         if actual!=PIN: raise RuntimeError("RadioWorks engine pin mismatch")
         engine=staged/"engine"
-        run(sys.executable,str(src/"site/build.py"),"--out",str(engine),"--repo-url","https://github.com/w2wfp/radioworks","--ref","v1.3.0",cwd=src)
+        # Apply JS overlays before upstream stamps all module URLs. Restore source afterwards.
+        editor=src/"site/static/js/editor/app.js"
+        flasher=src/"site/static/js/flasher/app.js"
+        importer=editor.parent/"pistar-vk2fox.js"
+        original_editor=editor.read_bytes()
+        original_flasher=flasher.read_bytes()
+        if importer.exists(): raise RuntimeError("Unexpected existing Pi-Star overlay")
+        try:
+            run(sys.executable,str(ROOT/"tools/pin_loader.py"),str(src/"site"))
+            run(sys.executable,str(ROOT/"tools/install_pistar_import.py"),str(src/"site"))
+            run(sys.executable,str(src/"site/build.py"),"--out",str(engine),"--repo-url","https://github.com/w2wfp/radioworks","--ref","v1.3.0",cwd=src)
+        finally:
+            editor.write_bytes(original_editor)
+            flasher.write_bytes(original_flasher)
+            importer.unlink(missing_ok=True)
         shutil.copy2(src/"LICENSE",engine/"UPSTREAM-LICENSE.txt")
         run(sys.executable,str(ROOT/"tools/customize_engine.py"),str(engine))
-        run(sys.executable,str(ROOT/"tools/pin_loader.py"),str(engine))
-        run(sys.executable,str(ROOT/"tools/install_pistar_import.py"),str(engine))
+        assert "Auto import Pi-Star TGs" in (engine/"static/js/editor/app.js").read_text()
+        assert "pistar-vk2fox.js?v=" in (engine/"static/js/editor/app.js").read_text()
+        assert (engine/"static/js/editor/pistar-vk2fox.js").is_file()
         import urllib.request, hashlib
         release_dir=engine/"firmware"
         release_dir.mkdir(exist_ok=True)
