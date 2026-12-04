@@ -38,16 +38,7 @@ def build(out):
         assert (engine/"static/js/editor/pistar-vk2fox.js").is_file()
         assert (engine/"static/js/editor/pistar-library.js").is_file()
         assert "Pi-Star Library" in (engine/"static/js/editor/app.js").read_text()
-        import urllib.request, hashlib
-        release_dir=engine/"firmware"
-        release_dir.mkdir(exist_ok=True)
-        name="dm32-frankenfirmware-v0.0.1-alpha.bin"
-        url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.1-alpha/"+name
-        with urllib.request.urlopen(url,timeout=60) as response:
-            data=response.read(901121)
-        if len(data)!=779904 or hashlib.sha256(data).hexdigest()!="256882eafb1874c79716cb4a20c2ad74272f713d9f9da3df4ecdc1f8354d8c12":
-            raise RuntimeError("Pinned alpha image verification failed")
-        (release_dir/name).write_bytes(data)
+        run(sys.executable,str(ROOT/"tools/build_release_catalog.py"),str(engine/"firmware"))
         shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")
@@ -56,8 +47,8 @@ def build(out):
             shutil.copy2(ROOT/"web-cps"/name,staged/name)
         shutil.copy2(ROOT/"web-flasher/loader.js",staged/"loader.js")
         shutil.copy2(ROOT/"web-suite/hamhub-theme.css",staged/"hamhub-theme.css")
-        (staged/"engine-info.json").write_text(json.dumps({"engine":"RadioWorks v1.3.0 with VK2FOX interface","frankenfirmware_write_supported":False,"firmware_release_included":False},indent=2))
-        # No experimental release images or private dumps are staged.
+        (staged/"engine-info.json").write_text(json.dumps({"engine":"RadioWorks v1.3.0 with VK2FOX interface","frankenfirmware_write_supported":False,"firmware_release_included":True},indent=2))
+        # Only verified published firmware images are staged; no private dumps.
         for p in staged.rglob("*"):
             if p.is_file() and p.stat().st_size>25*1024*1024: raise RuntimeError("Cloudflare asset too large: "+str(p))
         staged.rename(out)
