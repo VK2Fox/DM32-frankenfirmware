@@ -1,0 +1,30 @@
+name: DM32 baseline cross-build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dm32-baseline.yml'
+      - 'tools/check_baseline.py'
+      - 'upstream/radiofoundry'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - name: Compile pinned DM32 baseline
+        working-directory: upstream/radiofoundry
+        run: |
+          git rev-parse HEAD
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
+      - name: Verify application size and generate provenance
+        run: python3 tools/check_baseline.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-upstream-baseline-NOT-FRANKENFIRMWARE
+          path: build/baseline/
+          if-no-files-found: error
