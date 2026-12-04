@@ -1,0 +1,65 @@
+name: Publish DM32 engineering alpha
+on:
+  push:
+    paths:
+      - '.github/workflows/alpha-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dm32-alpha-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3dc6c84faa18a53fb60c109d6cad95b7ed3b2ceb
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - run: python3 tools/prepare_capacity_build.py upstream/radiofoundry
+      - name: Compile DM32 engineering alpha
+        working-directory: upstream/radiofoundry
+        run: |
+          git diff --check
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
+      - name: Package alpha
+        run: |
+          mkdir -p build/alpha
+          python3 - <<'PY'
+          import pathlib, hashlib, json
+          source=pathlib.Path("upstream/radiofoundry/build/dm32/rfoundry_dm32.bin")
+          data=source.read_bytes()
+          assert 0<len(data)<=901120
+          out=pathlib.Path("build/alpha")
+          name="dm32-frankenfirmware-v0.0.1-alpha.bin"
+          (out/name).write_bytes(data)
+          digest=hashlib.sha256(data).hexdigest()
+          (out/"SHA256SUMS.txt").write_text(digest+"  "+name+"\n")
+          (out/"manifest.json").write_text(json.dumps({"board":"dm32","version":"v0.0.1-alpha","application_base":"0x0300C000","codec_slot":"0x030E8000","bytes":len(data),"sha256":digest,"source_commit":"3dc6c84faa18a53fb60c109d6cad95b7ed3b2ceb","upstream_commit":"72242ab0cea6bb463863e0fa5aa0bb4f8187b548","channels":1024,"contacts":1024,"hardware_tested":False,"codec_included":False,"release_eligible":False},indent=2)+"\n")
+          PY
+          git -C upstream/radiofoundry diff > build/alpha/capacity.patch
+          cp upstream/radiofoundry/LICENSE build/alpha/UPSTREAM-LICENSE.txt
+          cat > build/alpha/TESTING.txt <<'EOF'
+          Engineering alpha: DM32UV only. Not hardware-tested. No expanded capacity yet.
+          Raw application binary, NOT a vendor updater file. No proprietary codec included.
+          Before bench testing, verify exact board, back up stock firmware, codeplug and calibration,
+          and verify recovery using the upstream documented procedure.
+          Use only a compatible upstream installation workflow that accepts local application binaries
+          and preserves the bootloader and codec. Do not force a rejected image.
+          Test boot, display, keypad, receive, existing channel and contact reads, then save a spare
+          channel and reboot; verify the original codeplug remains intact. Use a dummy load for RF tests.
+          Report hardware revision, observed behaviour and recovery results without private codeplugs.
+          Upstream instructions: https://github.com/RadioFoundry/RadioFoundry/blob/72242ab0cea6bb463863e0fa5aa0bb4f8187b548/docs/user/02-installing.md
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-v0.0.1-alpha
+          path: build/alpha/
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.0.1-alpha build/alpha/* --repo "$GITHUB_REPOSITORY" --target 3dc6c84faa18a53fb60c109d6cad95b7ed3b2ceb --prerelease --title "DM32 Frankenfirmware v0.0.1-alpha – engineering test" --notes-file build/alpha/TESTING.txt
