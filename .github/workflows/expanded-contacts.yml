@@ -1,0 +1,22 @@
+name: Expanded contact storage tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined firmware/storage/expanded_contacts.c tests/test_expanded_contacts.c -o /tmp/contact-test && /tmp/contact-test
+  cross:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - run: |
+          cp firmware/storage/expanded_contacts.[ch] upstream/radiofoundry/boards/dm32/
+          python3 tools/prepare_capacity_build.py upstream/radiofoundry
+      - working-directory: upstream/radiofoundry
+        run: |
+          tools/docker/csky-toolchain/run.sh make -j2 BOARD=dm32
+          tools/docker/csky-toolchain/run.sh make BOARD=dm32 size
