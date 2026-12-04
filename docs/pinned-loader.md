@@ -1,0 +1,2 @@
+# Pinned loader
+The only selectable application image is the published v0.0.1-alpha DM32 engineering binary. Build downloads the public release and checks size and pinned SHA-256; browser repeats these checks and uses upstream manifest validation. The original connection, codec and backup steps remain. No expanded lists yet. Browser and physical hardware flow not verified. Upstream recovery documentation remains available through the original source links.

@@ -18,6 +18,17 @@ def build(out):
         run(sys.executable,str(src/"site/build.py"),"--out",str(engine),"--repo-url","https://github.com/w2wfp/radioworks","--ref","v1.3.0",cwd=src)
         shutil.copy2(src/"LICENSE",engine/"UPSTREAM-LICENSE.txt")
         run(sys.executable,str(ROOT/"tools/customize_engine.py"),str(engine))
+        run(sys.executable,str(ROOT/"tools/pin_loader.py"),str(engine))
+        import urllib.request, hashlib
+        release_dir=engine/"firmware"
+        release_dir.mkdir(exist_ok=True)
+        name="dm32-frankenfirmware-v0.0.1-alpha.bin"
+        url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.1-alpha/"+name
+        with urllib.request.urlopen(url,timeout=60) as response:
+            data=response.read(901121)
+        if len(data)!=779904 or hashlib.sha256(data).hexdigest()!="256882eafb1874c79716cb4a20c2ad74272f713d9f9da3df4ecdc1f8354d8c12":
+            raise RuntimeError("Pinned alpha image verification failed")
+        (release_dir/name).write_bytes(data)
         shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")

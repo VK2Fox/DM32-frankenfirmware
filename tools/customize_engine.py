@@ -6,7 +6,7 @@ nav='<nav class="vk-nav" aria-label="VK2FOX navigation"><a href="/">Ham Hub</a><
 css=(pathlib.Path(__file__).resolve().parents[1]/"web-suite/hamhub-theme.css").read_text(encoding="utf-8")
 for name,title,notice in [
 ("codeplug","VK2FOX Web CPS","Compatible RadioWorks / RadioFoundry codeplug engine. Existing device limits apply. Expanded Frankenfirmware storage is not supported yet. Use Digital directory for all-mode Pi-Star lists."),
-("flash","VK2FOX Firmware Loader","Existing upstream installer, backup and restore engine. No Frankenfirmware beta is available. Any upstream firmware offered is not Frankenfirmware. Back up your radio first.")]:
+("flash","VK2FOX Firmware Loader","Only VK2FOX Frankenfirmware v0.0.1-alpha is offered. Engineering test; hardware validation pending. Back up your radio first.")]:
  p=root/name/"index.html"
  s=p.read_text(encoding="utf-8")
  if not re.search(r'id="(?:editor|flasher)"',s): raise RuntimeError("Missing engine mount")
