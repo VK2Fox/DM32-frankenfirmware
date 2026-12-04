@@ -21,14 +21,18 @@ def build(out):
         importer=editor.parent/"pistar-vk2fox.js"
         original_editor=editor.read_bytes()
         original_flasher=flasher.read_bytes()
+        reporting=src/"site/static/js/report.js"
+        original_reporting=reporting.read_bytes()
         if importer.exists(): raise RuntimeError("Unexpected existing Pi-Star overlay")
         try:
             run(sys.executable,str(ROOT/"tools/pin_loader.py"),str(src/"site"))
             run(sys.executable,str(ROOT/"tools/install_pistar_import.py"),str(src/"site"))
+            run(sys.executable,str(ROOT/"tools/redirect_reporting.py"),str(src/"site"))
             run(sys.executable,str(src/"site/build.py"),"--out",str(engine),"--repo-url","https://github.com/w2wfp/radioworks","--ref","v1.3.0",cwd=src)
         finally:
             editor.write_bytes(original_editor)
             flasher.write_bytes(original_flasher)
+            reporting.write_bytes(original_reporting)
             importer.unlink(missing_ok=True)
             (editor.parent/"pistar-library.js").unlink(missing_ok=True)
         shutil.copy2(src/"LICENSE",engine/"UPSTREAM-LICENSE.txt")
@@ -38,6 +42,14 @@ def build(out):
         assert (engine/"static/js/editor/pistar-vk2fox.js").is_file()
         assert (engine/"static/js/editor/pistar-library.js").is_file()
         assert "Pi-Star Library" in (engine/"static/js/editor/app.js").read_text()
+        site_json=engine/"data/site.json"
+        site_data=json.loads(site_json.read_text())
+        site_data.pop("reports",None)
+        site_data["repo"]="https://github.com/VK2Fox/DM32-frankenfirmware"
+        site_data.pop("community",None)
+        site_json.write_text(json.dumps(site_data))
+        assert "api.radiofoundry.org" not in (engine/"static/js/flasher/app.js").read_text()
+        assert "https://github.com/VK2Fox/DM32-frankenfirmware/issues/new" in (engine/"static/js/report.js").read_text()
         run(sys.executable,str(ROOT/"tools/build_release_catalog.py"),str(engine/"firmware"))
         shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")

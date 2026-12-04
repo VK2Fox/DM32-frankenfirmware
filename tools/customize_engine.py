@@ -15,6 +15,7 @@ for name,title,notice in [
  s=re.sub(r'<header class="site-header">.*?</header>',lambda m:nav+header,s,count=1,flags=re.S)
  s=re.sub(r"<h1>.*?</h1>",f"<h1>{title}</h1>",s,count=1,flags=re.S)
  s=s.replace('<main id="main">','<main id="main"><p class="vk-notice">'+notice+'</p>',1)
+ s=s.replace("</main>", '<p class="vk-notice">Reporting: <a href="https://github.com/VK2Fox/DM32-frankenfirmware/issues">VK2FOX GitHub Issues</a>. Manual reports only; no automatic telemetry or backup uploads.</p></main>',1)
  credits='<section class="vk-credits" aria-label="Acknowledgements"><strong>Based on the work of other authors</strong><p>Programming and flashing engines adapted from <a href="https://github.com/w2wfp/radioworks">W2WFP RadioWorks</a> and <a href="https://github.com/RadioFoundry/RadioFoundry">the RadioFoundry authors</a>. VK2FOX provides the Ham Hub layout and Frankenfirmware integration. Original authors retain their copyright; see <a href="../UPSTREAM-LICENSE.txt">upstream MIT licence</a>.</p></section>'
  s=s.replace("</main>","</main>"+credits,1)
  s=s.replace("</head>","<style>"+css+"</style></head>",1)
