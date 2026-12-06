@@ -1,0 +1,32 @@
+name: Build firmware UI browser engine
+on:
+  push:
+    paths:
+      - 'simulator/wasm_bridge.c'
+      - 'tools/build_radio_ui.py'
+      - '.github/workflows/radio-ui-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive upstream/radiofoundry
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.74'
+      - run: python3 tools/build_radio_ui.py upstream/radiofoundry build/radio-ui
+      - run: |
+          cd build/radio-ui
+          sha256sum radio-ui.mjs radio-ui.wasm LICENSE.txt > SHA256SUMS.txt
+          tar -czf ../dm32-ui-browser.tar.gz radio-ui.mjs radio-ui.wasm LICENSE.txt SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-ui-browser
+          path: build/radio-ui/
+      - name: Publish simulator asset alongside mapped firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.0.4-alpha build/dm32-ui-browser.tar.gz --repo "$GITHUB_REPOSITORY" --clobber

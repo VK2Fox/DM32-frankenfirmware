@@ -1,0 +1,2 @@
+# Firmware UI browser engine
+Uses actual pinned upstream host UI C sources through Emscripten with DM32 240x320 safe-area geometry and generic full keypad logical map. Simulated board, codeplug and services are upstream host stubs, not the exact DM32 hardware feature configuration or Frankenfirmware contact backend. It does not emulate the C-SKY MCU or RF. Published bundle is attached to v0.0.4-alpha; next website deployment downloads and verifies internal checksums. Existing expanded contact prototype remains available separately. Build and browser validation pending.
