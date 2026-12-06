@@ -5,6 +5,8 @@ root=pathlib.Path(sys.argv[1]).resolve()
 out=pathlib.Path(sys.argv[2]).resolve()
 out.mkdir(parents=True,exist_ok=True)
 here=pathlib.Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable,str(here/"tools/prepare_vk_ui.py"),str(root)],check=True)
+subprocess.run([sys.executable,str(here/"tools/prepare_host_mapped_ui.py"),str(root)],check=True)
 host=root/"tests/host"
 shutil.copy2(here/"simulator/wasm_bridge.c",host/"vk_browser.c")
 # Reuse upstream source lists, generated translation and About headers.

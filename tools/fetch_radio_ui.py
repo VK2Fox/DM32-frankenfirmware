@@ -2,7 +2,7 @@
 """Install published browser engine into site if built; fallback UI remains available."""
 import pathlib,sys,urllib.request,tarfile,io,hashlib
 out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.4-alpha/dm32-ui-browser.tar.gz"
+url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.4-alpha/dm32-vk-ui-browser.tar.gz"
 try:
  with urllib.request.urlopen(url,timeout=60) as r:data=r.read(25*1024*1024+1)
  if len(data)>25*1024*1024:raise ValueError("oversized browser package")

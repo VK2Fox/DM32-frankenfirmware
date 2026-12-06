@@ -1,0 +1,2 @@
+# Shared VK2FOX UI
+Default dark theme and startup wordmark shared by radio and host UI. Original settings, fonts, layout engine and feature controls remain; no replacement JS settings menus. Host mapped-contact adapter is synthetic, with 1025 and 20000 examples, not physical storage. Host settings feature flags and keymap may differ from actual DM32. Separate future category prototype remains explicitly prospective. Firmware and browser builds must pass before use. No claim of pixel-perfect match to earlier JS layout, which was only a concept.
