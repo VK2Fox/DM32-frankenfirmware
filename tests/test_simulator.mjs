@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {sample,contacts,importProject} from "../web-suite/simulator-model.js";
+assert.equal(contacts(sample,false).some(c=>c.number===1025),false);
+assert.equal(contacts(sample,true).some(c=>c.number===20000),true);
+assert.equal(contacts(sample,true).some(c=>c.mode==="p25"),false);
+assert.equal(contacts(sample,true,"p25").length,1);
+assert.equal(contacts(sample,true,"dmr","group","50510")[0].number,1025);
+const extra=Array.from({length:18976},(_,i)=>({number:i+1025,name:"TG "+i,id:i+1,mode:"dmr",type:"group"}));
+assert.equal(importProject({format:"vk2fox-project/1",extra}).length,18976);
+assert.throws(()=>importProject({format:"vk2fox-project/1",extra:[extra[0],extra[0]]}));
+console.log("Simulator model tests passed");

@@ -53,6 +53,8 @@ def build(out):
         run(sys.executable,str(ROOT/"tools/build_release_catalog.py"),str(engine/"firmware"))
         shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")
+        for name in ("simulator.html","simulator.css","simulator.js","simulator-model.js"):
+            shutil.copy2(ROOT/"web-suite"/name,staged/name)
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")
         shutil.copy2(ROOT/"web-flasher/index.html",staged/"flash.html")
         for name in ("cps.html","cps.js"):
