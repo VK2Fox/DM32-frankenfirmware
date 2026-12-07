@@ -19,6 +19,8 @@ def build(out):
         editor=src/"site/static/js/editor/app.js"
         flasher=src/"site/static/js/flasher/app.js"
         importer=editor.parent/"pistar-vk2fox.js"
+        extra_sources=[editor.parent.parent/"codeplug/model.js",editor.parent/"kpg.js",editor.parent/"columns.js"]
+        original_extra={p:p.read_bytes() for p in extra_sources if p.exists()}
         original_editor=editor.read_bytes()
         original_flasher=flasher.read_bytes()
         reporting=src/"site/static/js/report.js"
@@ -30,6 +32,7 @@ def build(out):
             run(sys.executable,str(ROOT/"tools/redirect_reporting.py"),str(src/"site"))
             run(sys.executable,str(src/"site/build.py"),"--out",str(engine),"--repo-url","https://github.com/w2wfp/radioworks","--ref","v1.3.0",cwd=src)
         finally:
+            for p,data in original_extra.items():p.write_bytes(data)
             editor.write_bytes(original_editor)
             flasher.write_bytes(original_flasher)
             reporting.write_bytes(original_reporting)
