@@ -1,0 +1,38 @@
+name: DM32 multimode donor integration (engineering)
+on:
+  push:
+    paths:
+      - 'tools/build_multimode_firmware.py'
+      - 'tools/prepare_multimode_brand.py'
+      - 'upstream/dm32-nxdn-p25'
+      - '.github/workflows/multimode-firmware.yml'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Compile-time protocol profile"
+        type: choice
+        options: [full, dmr-fm, digital-voice, commercial, fusion]
+        default: full
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init upstream/dm32-nxdn-p25
+      - name: Prepare and compile pinned multimode source
+        env:
+          PROFILE: ${{ inputs.profile || 'full' }}
+        run: python3 tools/build_multimode_firmware.py --profile "$PROFILE"
+      - name: Host protocol regression checks
+        run: |
+          T=build/multimode-source/tests/host
+          tests="ysfTest ysfEngineTest radioCoreTestYsf m17Test m17VoiceTest radioCoreTestM17 radioCoreTestDstar codeplugEditTestDstar uiFlowTestDstar"
+          make -C "$T" -j2 $tests
+          for t in $tests; do (cd "$T" && ./"$t"); done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multimode-engineering-not-for-flashing
+          path: build/multimode-engineering/
