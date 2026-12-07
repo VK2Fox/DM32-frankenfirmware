@@ -24,14 +24,21 @@ function startView() {
  out.append(panel("VK2FOX Frankenfirmware releases",notice("Back up firmware, calibration and codeplug before installation. Choose a release below; no firmware is installed automatically.","info"),h("p",{},"Loading releases…")));
  (async()=>{try{
  const releases=await vkReleases();if(!out.isConnected)return;
- out.replaceChildren(panel("Choose firmware release",
- ...releases.map(r=>h("div",{class:"notice"},
- h("h3",{},r.tag+(r===releases[0]?" · Latest":"")),
+ const group="vk-firmware-release";
+ let opened=null;
+ const entries=releases.map(r=>{
+ const title=h("summary",{style:"cursor:pointer;padding:10px 4px;font-weight:600"},r.tag+(r===releases[0]?" · Latest":"")+(r.installable?"":" · Unavailable"));
+ const item=h("details",{class:"notice",name:group,style:"margin:8px 0;padding:4px 12px"},title,
+ h("div",{style:"padding:4px 0 12px"},
  h("p",{},h("strong",{},r.stability)),
  h("p",{},r.description),
  h("p",{class:"small"},r.installable?("DM32 · "+r.bytes.toLocaleString()+" bytes · "+r.contacts+" contacts"):"Not available for web installation"),
  h("a",{href:r.url,target:"_blank",rel:"noopener"},"Release notes")," ",
- button("Select "+r.tag,()=>{vkRelease=r;vkAccepted=null;S.firmware=null;S.task="install";S.step=0;render()},{primary:true,disabled:!r.installable}))),
+ button("Select "+r.tag,()=>{vkRelease=r;vkAccepted=null;S.firmware=null;S.task="install";S.step=0;render()},{primary:true,disabled:!r.installable})));
+ item.addEventListener("toggle",()=>{if(item.open){if(opened&&opened!==item)opened.open=false;opened=item}else if(opened===item)opened=null});
+ return item;
+ });
+ out.replaceChildren(panel("Choose firmware release",h("p",{},"Select a version to expand its details, then choose Select to continue. No firmware is installed automatically."),...entries,
  h("p",{class:"small muted"},"Stability descriptions are based on release metadata and documented testing, not inferred from version numbers.")));
  }catch(e){if(out.isConnected)out.replaceChildren(notice(e.message,"bad"))}})();
  return out;
