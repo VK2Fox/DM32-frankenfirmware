@@ -33,4 +33,9 @@ if 'static int draw_wordmark(' in s:
 s=s.replace('const char *word = "RadioFoundry";','const char *word = "VK2FOX";')
 s=s.replace('[UI_ACCENT_DEFAULT] = RGB565(216, 216, 216),','[UI_ACCENT_DEFAULT] = RGB565(85, 216, 220),')
 s=s.replace('ui_col.bg = RGB565(0, 0, 0);\n\t\tui_col.fg = RGB565(255, 255, 255);\n\t\tui_col.dim = RGB565(168, 168, 168);','ui_col.bg = RGB565(9, 15, 25);\n\t\tui_col.fg = RGB565(232, 241, 250);\n\t\tui_col.dim = RGB565(161, 181, 201);')
+# The donor's Black/orange palette inherits the base dark background.
+# Restore pure black explicitly for that theme; otherwise navy leaks into it.
+old="if (ui_theme == UI_THEME_BLACK_ORANGE) {\n\t\tui_col.fg = ui_col.tx = ui_col.rx = ui_col.warn = ui_col.priv = RGB565(255, 160, 64);"
+if s.count(old)!=1:raise RuntimeError("Black/orange palette marker changed")
+s=s.replace(old,old.replace("\n","\n\t\tui_col.bg = RGB565(0, 0, 0);\n",1),1)
 p.write_text(s)
