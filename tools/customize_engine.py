@@ -2,7 +2,7 @@
 """Presentation-only overlay; preserve upstream transport, encoders and flashing logic."""
 import pathlib,re,sys
 root=pathlib.Path(sys.argv[1])
-nav='<nav class="vk-nav" aria-label="VK2FOX navigation"><a href="/">Ham Hub</a><a href="/frankenfirmware/">Frankenfirmware</a><a href="/frankenfirmware/cps.html">Web CPS</a><a href="/frankenfirmware/directory/directory.html">Digital directory</a><a href="/frankenfirmware/flash.html">Firmware loader</a><a href="/frankenfirmware/radio-ui.html">Radio simulator</a><a href="/frankenfirmware/startup-image.html">Startup image</a></nav>'
+nav='<nav class="vk-nav" aria-label="VK2FOX navigation"><a href="/">Ham Hub</a><a href="/frankenfirmware/">Frankenfirmware</a><a href="/frankenfirmware/cps.html">Web CPS</a><a href="/frankenfirmware/directory/directory.html">Digital directory</a><a href="/frankenfirmware/flash.html">Firmware loader</a><a href="/frankenfirmware/radio-ui.html">Radio simulator</a><a href="/frankenfirmware/startup-image.html">Startup image</a><a href="/frankenfirmware/multimode.html">Multimode Manager</a></nav>'
 css=(pathlib.Path(__file__).resolve().parents[1]/"web-suite/hamhub-theme.css").read_text(encoding="utf-8")
 for name,title,notice in [
 ("codeplug","VK2FOX Web CPS","Compatible RadioWorks / RadioFoundry codeplug engine. Existing device limits apply. Expanded Frankenfirmware storage is not supported yet. Use Digital directory for all-mode Pi-Star lists."),
