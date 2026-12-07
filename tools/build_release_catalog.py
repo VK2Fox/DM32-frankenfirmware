@@ -4,6 +4,7 @@ import hashlib,json,pathlib,re,sys,urllib.request
 REPO="VK2Fox/DM32-frankenfirmware"
 BASE="https://api.github.com/repos/"+REPO+"/releases"
 known={
+ "v0.0.6-alpha":("Experimental alpha — hardware unverified","Future-style dark home and list cards, Frankenfox default startup logo, native RadioFoundry settings and mapped DMR contacts."),
  "v0.0.5-alpha":("Experimental alpha — hardware unverified","VK2FOX dark theme and startup wordmark with original RadioFoundry settings and mapped DMR contacts. Engineering serial transfer only."),
  "v0.0.4-alpha":("Experimental alpha — hardware unverified","Maps native DMR contacts into the main radio Contacts list, up to 20,000 slots when initialized. Serial engineering transfer only; P25/NXDN storage not selectable."),
  "v0.0.3-alpha":("Experimental alpha — hardware unverified","Adds an engineering serial transfer protocol for slots 1,025–20,000. Main radio contact menus and normal CPS Write Radio remain limited to 1,024. Use at own risk."),

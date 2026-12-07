@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'tools/prepare_vk_ui.py'
+      - 'tools/generate_fox_logo.py'
+      - 'web-suite/frankenfox.svg'
       - 'tools/prepare_host_mapped_ui.py'
       - 'simulator/wasm_bridge.c'
       - 'tools/build_radio_ui.py'
@@ -23,7 +25,7 @@ jobs:
       - run: |
           cd build/radio-ui
           sha256sum radio-ui.mjs radio-ui.wasm LICENSE.txt > SHA256SUMS.txt
-          tar -czf ../dm32-vk-ui-browser.tar.gz radio-ui.mjs radio-ui.wasm LICENSE.txt SHA256SUMS.txt
+          tar -czf ../dm32-vk-ui-v6.tar.gz radio-ui.mjs radio-ui.wasm LICENSE.txt SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: dm32-ui-browser
@@ -31,4 +33,4 @@ jobs:
       - name: Publish simulator asset alongside mapped firmware
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v0.0.4-alpha build/dm32-vk-ui-browser.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+        run: gh release upload v0.0.4-alpha build/dm32-vk-ui-v6.tar.gz --repo "$GITHUB_REPOSITORY" --clobber

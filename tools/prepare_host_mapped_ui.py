@@ -22,7 +22,7 @@ patch("sb_u32(&b, codeplug_channel_count(), 1);",'''sb_u32(&b, codeplug_channel_
  sb_str(&b,"\\nContact slots: ");
  sb_u32(&b,codeplug_contact_slots(),1);
  sb_str(&b,"\\nExt header: FFCT v1\\nDMR extension mapped");''')
-patch('sb_str(&b, "RadioFoundry\\n");','sb_str(&b, "VK2FOX 0.0.5-alpha\\nBased on RadioFoundry\\n");')
+patch('sb_str(&b, "RadioFoundry\\n");','sb_str(&b, "VK2FOX 0.0.6-alpha\\nBased on RadioFoundry\\n");')
 s=s.replace('#define ABOUT_TEXT_MAX (296u +','#define ABOUT_TEXT_MAX (360u +')
 p.write_text(s)
 h=root/"core/codeplug/codeplug.h"
