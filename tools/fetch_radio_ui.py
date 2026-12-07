@@ -2,12 +2,12 @@
 """Install published browser engine into site if built; fallback UI remains available."""
 import pathlib,sys,urllib.request,tarfile,io,hashlib
 out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.4-alpha/dm32-vk-ui-v6.tar.gz"
+url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.7-alpha/dm32-vk-ui-v7.tar.gz"
 try:
  with urllib.request.urlopen(url,timeout=60) as r:data=r.read(25*1024*1024+1)
  if len(data)>25*1024*1024:raise ValueError("oversized browser package")
  with tarfile.open(fileobj=io.BytesIO(data),mode="r:gz") as t:
-  expected={"radio-ui.mjs","radio-ui.wasm","LICENSE.txt","SHA256SUMS.txt"}
+  expected={"radio-ui.mjs","radio-ui.wasm","LICENSE.txt","DONOR-GPL-3.0.txt","release.json","SHA256SUMS.txt"}
   if set(t.getnames())!=expected:raise ValueError("Unexpected archive entries")
   files={}
   for n in expected:
@@ -19,4 +19,4 @@ try:
    if hashlib.sha256(files[n]).hexdigest()!=sums.get(n):raise ValueError("Digest mismatch")
   for n,d in files.items():(out/n).write_bytes(d)
  print("Published browser UI installed")
-except Exception as e:print("Native UI browser engine not available; source-backed fallback remains:",e)
+except Exception as e:print("Native UI browser engine not available; no substitute simulator will be shown:",e)

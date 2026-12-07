@@ -1,9 +1,11 @@
-name: DM32 multimode donor integration (engineering)
+name: DM32 full multimode release
 on:
   push:
     paths:
       - 'tools/build_multimode_firmware.py'
       - 'tools/prepare_multimode_brand.py'
+      - 'tools/build_multimode_sim.py'
+      - 'tools/package_multimode_release.py'
       - 'upstream/dm32-nxdn-p25'
       - '.github/workflows/multimode-firmware.yml'
   workflow_dispatch:
@@ -14,7 +16,7 @@ on:
         options: [full, dmr-fm, digital-voice, commercial, fusion]
         default: full
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,9 +34,33 @@ jobs:
           tests="ysfTest ysfEngineTest radioCoreTestYsf m17Test m17VoiceTest radioCoreTestM17 radioCoreTestDstar codeplugEditTestDstar uiFlowTestDstar"
           make -C "$T" -j2 $tests
           for t in $tests; do (cd "$T" && ./"$t"); done
+      - uses: mymindstorm/setup-emsdk@v14
+        if: ${{ (inputs.profile || 'full') == 'full' }}
+        with:
+          version: 3.1.74
+      - name: Compile matching current firmware simulator
+        if: ${{ (inputs.profile || 'full') == 'full' }}
+        run: |
+          python3 tools/build_multimode_sim.py build/multimode-source build/release-ui build/multimode-engineering/full/resolved-features.json "$GITHUB_SHA"
+          (cd build/release-ui && sha256sum radio-ui.mjs radio-ui.wasm LICENSE.txt DONOR-GPL-3.0.txt release.json > SHA256SUMS.txt)
+          mkdir -p build/release
+          tar -C build/release-ui -czf build/release/dm32-vk-ui-v7.tar.gz radio-ui.mjs radio-ui.wasm LICENSE.txt DONOR-GPL-3.0.txt release.json SHA256SUMS.txt
+      - name: Package full release
+        if: ${{ (inputs.profile || 'full') == 'full' }}
+        run: |
+          python3 tools/package_multimode_release.py build/multimode-engineering/full build/release "$GITHUB_SHA"
+          (cd build/release && sha256sum *.bin manifest.json *.tar.gz > SHA256SUMS.txt)
+      - name: Publish tested alpha
+        if: ${{ github.ref == 'refs/heads/main' && (inputs.profile || 'full') == 'full' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.0.7-alpha build/release/* --target "$GITHUB_SHA" --prerelease --title "v0.0.7-alpha Full Multimode" --notes "Experimental FM, DMR, P25, NXDN, YSF, M17 and D-STAR donor-based build with VK2FOX branding and matching native UI simulator. Host-tested only; RF and hardware unverified. 1024 legacy contacts/channels; expanded FFCT storage and prior full future-home layout not yet ported. Back up firmware, calibration and codeplug; do not install over expanded projects without a verified recovery plan. HTTP, SFR, satellite, monitor scan and CW omitted in this profile. Matching donor CPS still required for new modes. GPL-3.0 donor and MIT RadioFoundry notices and corresponding prepared source included."
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: multimode-engineering-not-for-flashing
           if-no-files-found: warn
-          path: build/multimode-engineering/
+          path: |
+            build/multimode-engineering/
+            build/release/

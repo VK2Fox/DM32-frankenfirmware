@@ -49,6 +49,12 @@ def main():
  img=tree/"build/dm32/rfoundry_dm32.bin"
  if not 0<img.stat().st_size<=901120:raise RuntimeError("Application size outside slot")
  shutil.copy2(img,out/"dm32-multimode-engineering.bin")
+ # Resolve feature flags from the exact MCU configuration rather than guessing simulator capabilities.
+ config=output(tree/"tools/docker/csky-toolchain/run.sh","make","-s","BOARD=dm32",*flags,"print-config",cwd=tree)
+ import re
+ features=dict(re.findall(r"(?m)^([A-Z][A-Z0-9_]+)=(y|n)$",config))
+ if not all(features.get(x)=="y" for x in ("FM","DMR",*modes)):raise RuntimeError("Resolved feature mismatch")
+ (out/"resolved-features.json").write_text(json.dumps(features,indent=2))
  # Retain the exact prepared corresponding source, including untracked source from the patches.
  run("git","-C",tree,"diff","--check")
  run("git","-C",tree,"diff","--binary",stdout=(out/"prepared.patch").open("wb"))

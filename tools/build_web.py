@@ -59,6 +59,8 @@ def build(out):
         for name in ("simulator.html","simulator.css","simulator.js","simulator-model.js","radio-ui.html","radio-ui.js","startup-image.html","startup-image.js","startup-image-model.js","frankenfox.svg","multimode.html","multimode.js","multimode-model.js"):
             shutil.copy2(ROOT/"web-suite"/name,staged/name)
         run(sys.executable,str(ROOT/"tools/fetch_radio_ui.py"),str(staged/"radio-ui"))
+        # Old prototype URLs redirect to the current native simulator, not invented features.
+        (staged/"simulator.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=radio-ui.html"><a href="radio-ui.html">Current firmware simulator</a>')
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")
         shutil.copy2(ROOT/"web-flasher/index.html",staged/"flash.html")
         for name in ("cps.html","cps.js"):
