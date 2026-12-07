@@ -22,13 +22,13 @@ patch('function writeRadio() {','''function writeRadio() {
  if (expandedActive()) return say("Expanded codeplug requires matching firmware and transfer protocol. Radio write blocked.", "bad");''')
 patch('function draftSoon() {','''function expandedActive(){return S.model.contacts.length>1024 || S.model.contacts.some(c=>c.number>1024);}
 function expandedDraft(){
- const m=S.model, extra=m.contacts.filter(c=>c.number>1024);
+ const m=S.model; numberAll(m); const extra=m.contacts.filter(c=>c.number>1024);
  if(!expandedActive())return {bytes:saveBytes(encode(m)),extra:[]};
  if(m.contacts.some(c=>!Number.isInteger(c.number)||c.number<1||c.number>20000))throw Error("Invalid expanded slot");
  const keep=m.contacts.filter(c=>c.number<=1024),removed=new Set(extra);
- if([...m.channels,...(m.vfo||[])].some(c=>c&&removed.has(c.contact))||m.rxLists.some(l=>l.contacts.some(c=>removed.has(c))))throw Error("Expanded references not supported");
- if(extra.some(c=>c.trunk||c.folder||c.zone))throw Error("Expanded folder/system references not supported");
- return {bytes:saveBytes(encode({...m,contacts:keep})),extra:extra.map(c=>({number:c.number,id:c.id,name:c.name,mode:c.mode,type:c.type,timeslot:c.timeslot}))};
+ if([...m.channels,...(m.vfo||[])].some(c=>c&&(removed.has(c.contact)||Number(c.contact?.number??c.contact)>1024))||m.rxLists.some(l=>l.contacts.some(c=>(removed.has(c)||Number(c?.number??c)>1024))))throw Error("Expanded references not supported");
+ if(extra.some(c=>c.trunk||c.folder||c.zone||c.type!=="group"))throw Error("Expanded folder/system/private records cannot yet be saved in the project format");
+ return {bytes:saveBytes(encode({...m,contacts:keep})),extra:extra.map(c=>({number:c.number,id:c.id,name:c.name,mode:c.mode??"any",type:c.type,timeslot:c.timeslot}))};
 }
 function saveExpandedProject(){
  try {const d=expandedDraft();download("frankenfirmware-project.json",new TextEncoder().encode(JSON.stringify({format:"vk2fox-project/1",base:Array.from(d.bytes),extra:d.extra})));}catch(e){say(e.message,"bad")}
@@ -36,13 +36,6 @@ function saveExpandedProject(){
 function draftSoon() {''')
 patch('bytes: saveBytes(encode(S.model)), name: S.fileName','...expandedDraft(), name: S.fileName')
 patch('load(decode(imageFrom(draft.bytes)), draft.name || "codeplug");','const restored=decode(imageFrom(draft.bytes)); if(Array.isArray(draft.extra)) restored.contacts.push(...draft.extra); load(restored, draft.name || "codeplug");')
-patch('if (tab === "talkgroups" || tab === "w2contacts") {','''if (expandedActive() && tab === "talkgroups") return view.replaceChildren(mergedTalkgroups(api()));
- if (expandedActive() && tab !== "radio" && tab !== "problems") return view.replaceChildren(h("p",{class:"notice"},"This tab is temporarily locked to protect expanded contact references. Existing records are preserved. Save expanded project before opening another codeplug."));
- if (tab === "talkgroups" || tab === "w2contacts") {''')
-patch('function undo() {','''function undo() {
- if(expandedActive())return say("Undo disabled for expanded development projects.","warn");''')
-patch('function redo() {','''function redo() {
- if(expandedActive())return say("Redo disabled for expanded development projects.","warn");''')
 patch('async function openPicked(name, bytes) {','''async function openPicked(name, bytes) {
  if(name.endsWith(".json")){
   try{
@@ -54,6 +47,22 @@ patch('async function openPicked(name, bytes) {','''async function openPicked(na
 ''')
 # Extend file picker without modifying legacy transport.
 s=s.replace('accept: ".bin,.zip,.yaml,.yml,.csv,.txt"','accept: ".bin,.zip,.yaml,.yml,.csv,.txt,.json"')
+patch('encode: () => encode(S.model),','encode: () => { if(expandedActive())throw Error("Use Save expanded project; legacy export cannot preserve expanded records."); return encode(S.model); },')
+# Native table controls use an independent editable contact limit.
+s=s.replace("LIMITS.contacts","20000")
 p.write_text(s,encoding="utf-8")
+model=p.parent.parent/"codeplug/model.js"
+m=model.read_text()
+assert m.count("assignNumbers(m.contacts, LIMITS.contacts);")==1
+m=m.replace("assignNumbers(m.contacts, LIMITS.contacts);","assignNumbers(m.contacts, 20000);")
+assert m.count('["contacts", LIMITS.contacts]')==1
+m=m.replace('["contacts", LIMITS.contacts]','["contacts", 20000]')
+assert m.count("export function encode(m) {")==1
+m=m.replace("export function encode(m) {","export function encode(m) {\n if(m.contacts.length>1024||m.contacts.some(c=>c.number>1024))throw Error(\"Expanded contacts must use the project encoder; legacy binary export refused.\");")
+model.write_text(m)
+for name in ("kpg.js","columns.js"):
+ q=p.parent/name
+ if q.exists():q.write_text(q.read_text().replace("LIMITS.contacts","20000"))
+
 shutil.copy2(pathlib.Path(__file__).resolve().parents[1]/"web-cps/pistar-vk2fox.js",p.parent/"pistar-vk2fox.js")
 shutil.copy2(pathlib.Path(__file__).resolve().parents[1]/"web-cps/pistar-library.js",p.parent/"pistar-library.js")
