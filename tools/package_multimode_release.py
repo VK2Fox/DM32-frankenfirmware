@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import hashlib,json,pathlib,sys,shutil
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
-tag="v0.0.10-alpha";name="dm32-frankenfirmware-"+tag+".bin"
+tag="v0.0.11-alpha";name="FrankenFox-DM32-"+tag+".bin"
 features=json.loads((root/"resolved-features.json").read_text())
 assert all(features.get(x)=="y" for x in ("FM","DMR","P25","NXDN","YSF","M17","DSTAR"))
 data=(root/"dm32-multimode-engineering.bin").read_bytes()

@@ -48,11 +48,11 @@ def build(out):
         site_json=engine/"data/site.json"
         site_data=json.loads(site_json.read_text())
         site_data.pop("reports",None)
-        site_data["repo"]="https://github.com/VK2Fox/DM32-frankenfirmware"
+        site_data["repo"]="https://github.com/VK2Fox/FrankenFox"
         site_data.pop("community",None)
         site_json.write_text(json.dumps(site_data))
         assert "api.radiofoundry.org" not in (engine/"static/js/flasher/app.js").read_text()
-        assert "https://github.com/VK2Fox/DM32-frankenfirmware/issues/new" in (engine/"static/js/report.js").read_text()
+        assert "https://github.com/VK2Fox/FrankenFox/issues/new" in (engine/"static/js/report.js").read_text()
         run(sys.executable,str(ROOT/"tools/build_release_catalog.py"),str(engine/"firmware"))
         shutil.copytree(ROOT/"web-cps",staged/"directory",ignore=shutil.ignore_patterns("README.md","cps.html","cps.js"))
         shutil.copy2(ROOT/"web-suite/index.html",staged/"index.html")

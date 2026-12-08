@@ -2,7 +2,7 @@
 """Install published browser engine into site if built; fallback UI remains available."""
 import pathlib,sys,urllib.request,tarfile,io,hashlib
 out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-base="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/"
+base="https://github.com/VK2Fox/FrankenFox/releases/download/"
 try:
  # Match the latest published multimode version from the already verified catalogue.
  import json,re

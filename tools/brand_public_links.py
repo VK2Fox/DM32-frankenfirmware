@@ -2,7 +2,7 @@
 """Redirect public navigation, not protocol services, release assets or source provenance."""
 import pathlib,re,sys
 root=pathlib.Path(sys.argv[1])
-repo="https://github.com/VK2Fox/DM32-frankenfirmware"
+repo="https://github.com/VK2Fox/FrankenFox"
 home="https://hamradio.vk2fox.com.au"
 kofi="https://ko-fi.com/vk2fox"
 # Preserve licence files, source archives, structured release metadata and backend directory URLs.
@@ -53,7 +53,7 @@ for p in root.rglob("*.html"):
   s=re.sub(r'</body\s*>',lambda _:footer+'</body>',s,count=1,flags=re.I)
  # Route duplicate static GitHub/Ko-fi references to the footer cards. Preserve
  # functional issue/release deep links (including generated report links).
- s=re.sub(r'(<a\b[^>]*\bhref=["\'])(?:https://github\.com/VK2Fox/DM32-frankenfirmware|https://ko-fi\.com/vk2fox)(["\'][^>]*>)(.*?)</a>',lambda m: m.group(3) if 'help-card' not in m.group(1) else m.group(0),s,flags=re.S|re.I)
+ s=re.sub(r'(<a\b[^>]*\bhref=["\'])(?:https://github\.com/VK2Fox/FrankenFox|https://ko-fi\.com/vk2fox)(["\'][^>]*>)(.*?)</a>',lambda m: m.group(3) if 'help-card' not in m.group(1) else m.group(0),s,flags=re.S|re.I)
  if 'vk-footer-help' in s:s=s.replace('</head>',css+'</head>',1) if '</head>' in s else css+s
 
  p.write_text(s,encoding="utf-8")

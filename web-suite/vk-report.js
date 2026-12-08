@@ -3,7 +3,7 @@
 import * as diag from "./diag.js";
 import {h,t,button,download,stopBars} from "./flasher/dom.js";
 import {zip} from "./flasher/zip.js";
-const ISSUES="https://github.com/VK2Fox/DM32-frankenfirmware/issues/new";
+const ISSUES="https://github.com/VK2Fox/FrankenFox/issues/new";
 export const REPORTING=false;
 export const reportingActive=()=>false;
 let toolName="web",contextFn=()=>({}),adapterNow=null;
@@ -16,7 +16,7 @@ export async function initReporting({tool,context}){
 export function setAdapter(a){adapterNow=a||null}
 export function scrubEvent(ev){return ev}
 export function captureOptions(){return {}}
-export function helpLinks(){return h("a",{href:"https://github.com/VK2Fox/DM32-frankenfirmware/issues",target:"_blank",rel:"noopener"},"VK2FOX GitHub Issues")}
+export function helpLinks(){return h("a",{href:"https://github.com/VK2Fox/FrankenFox/issues",target:"_blank",rel:"noopener"},"VK2FOX GitHub Issues")}
 export function reportButton({quiet=true}={}){return button("Report to VK2FOX",()=>reportDialog(),{quiet})}
 export function reportLine(){return h("p",{class:"report-line small"},"Report problems to VK2FOX. ",reportButton()," ",helpLinks())}
 export function reportedLine(rec=diag.currentError()){return rec?.expected?null:reportLine()}

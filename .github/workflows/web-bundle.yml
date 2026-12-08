@@ -1,9 +1,17 @@
 name: Build web suite
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [DM32 full multimode release]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,9 +20,11 @@ jobs:
           python-version: '3.12'
       - run: git submodule update --init --recursive upstream/radioworks-web
       - run: pip install -r upstream/radioworks-web/site/requirements.txt
-      - run: python tools/build_web.py --zip build/VK2FOX-Frankenfirmware-Web.zip
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/build_web.py --zip build/FrankenFox-Web.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: VK2FOX-Frankenfirmware-Web
-          path: build/VK2FOX-Frankenfirmware-Web.zip
+          name: FrankenFox-Web
+          path: build/FrankenFox-Web.zip
           if-no-files-found: error

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a same-origin catalogue of published VK2FOX firmware releases."""
-import hashlib,json,pathlib,re,sys,urllib.request
-REPO="VK2Fox/DM32-frankenfirmware"
+import hashlib,json,os,pathlib,re,sys,urllib.request
+REPO="VK2Fox/FrankenFox"
 BASE="https://api.github.com/repos/"+REPO+"/releases"
 known={
  "v0.0.10-alpha":("Experimental alpha — hardware unverified","VK2FOX modern layout replaces the default Pink style. Existing visual style values 0 and 1 are swapped; other modes and settings remain available. 1024 legacy contacts/channels."),
@@ -16,7 +16,10 @@ known={
  "v0.0.2-alpha.1":("Experimental alpha — hardware unverified","Adds VK2FOX About identification and read-only contact extension header diagnostic. Still 1,024 contacts; expanded transfers are not enabled.")
 }
 def fetch(url,limit):
- req=urllib.request.Request(url,headers={"User-Agent":"VK2FOX-Hamhub-release-builder","Accept":"application/json" if url.startswith("https://api.github.com/") else "application/octet-stream"})
+ headers={"User-Agent":"FrankenFox-release-builder","Accept":"application/json" if url.startswith("https://api.github.com/") else "application/octet-stream"}
+ if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+  headers["Authorization"]="Bearer "+os.environ["GITHUB_TOKEN"]
+ req=urllib.request.Request(url,headers=headers)
  with urllib.request.urlopen(req,timeout=60) as r: data=r.read(limit+1)
  if len(data)>limit:raise ValueError("Oversized download")
  return data
@@ -35,6 +38,7 @@ def build(out):
    if not re.fullmatch(r"v[0-9A-Za-z.\-]+",tag):continue
    name="dm32-frankenfirmware-"+tag+".bin"
    assets={a["name"]:a for a in rel.get("assets",[])}
+   if "FrankenFox-DM32-"+tag+".bin" in assets:name="FrankenFox-DM32-"+tag+".bin"
    if name not in assets or "manifest.json" not in assets:continue
    try:
     def asset(n,limit):
