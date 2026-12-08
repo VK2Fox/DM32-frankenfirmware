@@ -7,6 +7,16 @@ features=json.loads(pathlib.Path(sys.argv[3]).read_text())
 # Host HAL stubs must remain host-specific. UI feature toggles reflect the MCU.
 names=("FM","DMR","DMR_TRUNK","P25","P25_TRUNK","NXDN","YSF","M17","DSTAR","UI_COLOR","UI_KAWAII","FONT_AA","FONT_BIG","RSSI_GRAPH","MDC1200","APRS","GPS","SCAN","DUAL_WATCH","SATELLITE_TLE","MONITOR_SCAN","CW","AUTO_DIGITAL","SFR","HOTSPOT","HOTSPOT_M17","NET_HTTP","NXDN_SCRAMBLER","P25_DES","SIG_TONES","DSTAR_TX_EQ")
 flags=" ".join("-DCONFIG_"+k+"="+str(int(features[k]=="y")) for k in names if k in features)
+# Browser sample settings must select the same modern default as the firmware.
+p=host/"sim/ui_sim.c"
+s=p.read_text(); start=s.index("void sim_reset("); end=s.index("ui_app_init();",start)
+s=s[:end]+"""\n#if CONFIG_UI_KAWAII
+    ui_svc_setting_set(UI_SET_CLASSIC_STYLE, UI_STYLE_RADIOFOUNDRY);
+#endif
+    ui_svc_setting_set(UI_SET_THEME, 0);
+    ui_svc_setting_set(UI_SET_ACCENT, 0);
+    """+s[end:]
+p.write_text(s)
 shutil.copy2(here/"simulator/wasm_bridge.c",host/"vk_browser.c")
 mk=host/"vk-browser.mk"
 mk.write_text("""include Makefile
@@ -18,4 +28,4 @@ for n in ("radio-ui.mjs","radio-ui.wasm"):
  if not 0<(out/n).stat().st_size<25*1024*1024:raise RuntimeError("Invalid browser asset")
 shutil.copy2(root/"LICENSE",out/"LICENSE.txt")
 shutil.copy2(here/"upstream/dm32-nxdn-p25/LICENSE",out/"DONOR-GPL-3.0.txt")
-(out/"release.json").write_text(json.dumps({"version":"v0.0.11-alpha","source_commit":sys.argv[4],"features":features}))
+(out/"release.json").write_text(json.dumps({"version":"v0.0.12-alpha","source_commit":sys.argv[4],"features":features}))

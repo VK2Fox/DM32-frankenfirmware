@@ -59,6 +59,13 @@ def build(out):
         for name in ("simulator.html","simulator.css","simulator.js","simulator-model.js","radio-ui.html","radio-ui.js","startup-image.html","startup-image.js","startup-image-model.js","frankenfox.svg","multimode.html","multimode.js","multimode-model.js"):
             shutil.copy2(ROOT/"web-suite"/name,staged/name)
         run(sys.executable,str(ROOT/"tools/fetch_radio_ui.py"),str(staged/"radio-ui"))
+        # Stamp the page with the actual verified simulator source, not a fixed version.
+        release=staged/"radio-ui/release.json"
+        if not release.is_file(): raise RuntimeError("Matching simulator package missing")
+        info=json.loads(release.read_text())
+        page=staged/"radio-ui.html"
+        page.write_text(page.read_text().replace("BUILD_SOURCE",info["source_commit"]))
+        print("Installed simulator",info["version"],info["source_commit"])
         # Old prototype URLs redirect to the current native simulator, not invented features.
         (staged/"simulator.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=radio-ui.html"><a href="radio-ui.html">Current firmware simulator</a>')
         shutil.copy2(ROOT/"web-suite/style.css",staged/"style.css")
