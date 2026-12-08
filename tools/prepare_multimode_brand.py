@@ -38,4 +38,64 @@ s=s.replace('ui_col.bg = RGB565(0, 0, 0);\n\t\tui_col.fg = RGB565(255, 255, 255)
 old="if (ui_theme == UI_THEME_BLACK_ORANGE) {\n\t\tui_col.fg = ui_col.tx = ui_col.rx = ui_col.warn = ui_col.priv = RGB565(255, 160, 64);"
 if s.count(old)!=1:raise RuntimeError("Black/orange palette marker changed")
 s=s.replace(old,old.replace("\n","\n\t\tui_col.bg = RGB565(0, 0, 0);\n",1),1)
+# Modern cards use native drawing paths and preserve the user's other themes/styles.
+# Explicitly restrict to the normal portrait dark style; no changes to classic/pink/high contrast.
+def insert_before(marker,code):
+ global s
+ if s.count(marker)!=1:raise RuntimeError("Modern UI marker mismatch: "+marker)
+ s=s.replace(marker,code+marker,1)
+insert_before("static void draw_home(const radio_view_t *v, const ui_state_t *s)", """static bool vk_modern(void)
+{
+ if(gfx_bpp()==1 || gfx_width()<220 || gfx_height()<300 || ui_theme!=UI_THEME_DARK)return false;
+#if CONFIG_UI_KAWAII
+ if(kawaii() || factory_ui_enabled())return false;
+#endif
+ return true;
+}
+static void vk_card(int x,int y,int w,int h,color_t c)
+{
+ if(w<12 || h<12)return;
+ gfx_fill(x+3,y,w-6,h,c);
+ gfx_fill(x+1,y+2,w-2,h-4,c);
+ gfx_fill(x,y+4,w,h-8,c);
+}
+""")
+# Keep the native channel/talk/mode renderers, including their call-sign and mode-specific fields.
+# Add frequencies only on ordinary idle saved channels with sufficient spare space.
+old="\t\tdraw_place(v, s);"
+if s.count(old)!=1:raise RuntimeError("Native home branch changed")
+s=s.replace(old,"""        if(vk_modern()){
+            vk_card(0,ui_layout.channel_y,gfx_width(),ui_layout.chips_y+ui_layout.small->h-ui_layout.channel_y,RGB565(19,30,45));
+        }
+"""+old,1)
+# Locate the activity renderer specifically inside draw_home, not the mode-specific call screens.
+a=s.index("static void draw_home(const radio_view_t *v, const ui_state_t *s)")
+z=s.index("void ui_draw_home(",a)
+home=s[a:z]
+old="\t\tdraw_activity(v, s);"
+if home.count(old)!=1:raise RuntimeError("Native activity marker changed")
+home=home.replace(old,"""        if(vk_modern() && !v->vfo && !s->entry && v->state==RS_IDLE &&
+           ui_layout.activity_h>=2*(ui_layout.small->h+3)+ui_layout.medium->h+2*ui_layout.small->h+6){
+            int ay=ui_layout.activity_y,ah=ui_layout.activity_h;
+            int h=ui_layout.small->h+3,w=gfx_width();
+            char freq[32];sbuf_t fb;
+            vk_card(0,ay,w,2*h,RGB565(19,30,45));
+            for(int n=0;n<2;n++){
+                sb_init(&fb,freq,sizeof freq);
+                if(n&&v->ch.rx_only)sb_str(&fb,"RX only");else sb_freq(&fb,n?v->ch.tx_hz:v->ch.rx_hz);
+                gfx_text(ui_layout.small,3,ay+n*h+1,n?"TX":"RX",ui_col.dim);
+                gfx_text(ui_layout.small,w-3-gfx_text_width(ui_layout.small,freq),ay+n*h+1,freq,ui_col.fg);
+            }
+            ui_layout.activity_y+=2*h+3;ui_layout.activity_h-=2*h+3;
+            draw_activity(v,s);
+            ui_layout.activity_y=ay;ui_layout.activity_h=ah;
+        }else draw_activity(v,s);""",1)
+s=s[:a]+home+s[z:]
+# The donor uses row_h, not the older L->row_h expression.
+old="gfx_fill(0, ry, w, row_h, bg);"
+if s.count(old)!=1:raise RuntimeError("Native list row changed")
+s=s.replace(old,"if(vk_modern())vk_card(0,ry+1,w,row_h-2,bg);else "+old,1)
+old="\t\tif (focus) {\n\t\t\tcolor_t bg = (it.flags & UI_ITEM_EDIT)"
+if s.count(old)!=1:raise RuntimeError("Native list focus changed")
+s=s.replace(old,"\t\tif(!focus && vk_modern())vk_card(0,ry+1,w,row_h-2,RGB565(19,30,45));\n"+old,1)
 p.write_text(s)

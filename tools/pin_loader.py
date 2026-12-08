@@ -38,7 +38,8 @@ function startView() {
  item.addEventListener("toggle",()=>{if(item.open){if(opened&&opened!==item)opened.open=false;opened=item}else if(opened===item)opened=null});
  return item;
  });
- out.replaceChildren(panel("Choose firmware release",h("p",{},"Select a version to expand its details, then choose Select to continue. No firmware is installed automatically."),...entries,
+ out.replaceChildren(panel("Choose firmware release",h("p",{},"Select a version to expand its details, then choose Select to continue. No firmware is installed automatically."),...(entries.length?[entries[0]]:[]),
+ ...(entries.length>1?[h("details",{class:"notice",style:"margin:12px 0"},h("summary",{style:"cursor:pointer;font-weight:600;padding:8px 0"},"Previous releases ("+(entries.length-1)+")"),...entries.slice(1))]:[]),
  h("p",{class:"small muted"},"Stability descriptions are based on release metadata and documented testing, not inferred from version numbers.")));
  }catch(e){if(out.isConnected)out.replaceChildren(notice(e.message,"bad"))}})();
  return out;

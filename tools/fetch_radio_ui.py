@@ -2,9 +2,12 @@
 """Install published browser engine into site if built; fallback UI remains available."""
 import pathlib,sys,urllib.request,tarfile,io,hashlib
 out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.7-alpha/dm32-vk-ui-v7.tar.gz"
+url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.8-alpha/dm32-vk-ui-v8.tar.gz"
 try:
- with urllib.request.urlopen(url,timeout=60) as r:data=r.read(25*1024*1024+1)
+ try:
+  with urllib.request.urlopen(url,timeout=60) as r:data=r.read(25*1024*1024+1)
+ except Exception:
+  with urllib.request.urlopen(url.replace("v0.0.8-alpha","v0.0.7-alpha").replace("v8.tar.gz","v7.tar.gz"),timeout=60) as r:data=r.read(25*1024*1024+1)
  if len(data)>25*1024*1024:raise ValueError("oversized browser package")
  with tarfile.open(fileobj=io.BytesIO(data),mode="r:gz") as t:
   expected={"radio-ui.mjs","radio-ui.wasm","LICENSE.txt","DONOR-GPL-3.0.txt","release.json","SHA256SUMS.txt"}
