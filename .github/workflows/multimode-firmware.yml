@@ -5,7 +5,6 @@ on:
       - 'tools/build_multimode_firmware.py'
       - 'tools/prepare_multimode_brand.py'
       - 'tools/build_multimode_sim.py'
-      - 'tools/brand_public_links.py'
       - 'tools/package_multimode_release.py'
       - 'upstream/dm32-nxdn-p25'
       - '.github/workflows/multimode-firmware.yml'
@@ -18,6 +17,9 @@ on:
         default: full
 permissions:
   contents: write
+concurrency:
+  group: dm32-multimode-release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -56,6 +58,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A version is immutable: do not replace a previously published firmware.
+          # Repeated CI runs may validate source but cannot republish the same tag.
+          if gh release view v0.0.7-alpha --json tagName,isDraft,assets >/tmp/vk-release.json 2>/dev/null; then
+            python3 -c 'import json; r=json.load(open("/tmp/vk-release.json")); names={a["name"] for a in r["assets"]}; assert not r["isDraft"]; assert {"dm32-frankenfirmware-v0.0.7-alpha.bin","manifest.json","dm32-vk-ui-v7.tar.gz","prepared-source.tar.gz","SHA256SUMS.txt","DONOR-GPL-3.0.txt","RADIOFOUNDRY-LICENSE.txt","resolved-features.json"} <= names, "Existing release incomplete; review manually"'
+            existing="$(mktemp -d)"
+            gh release download v0.0.7-alpha --dir "$existing"
+            (cd "$existing" && sha256sum -c SHA256SUMS.txt)
+            echo "v0.0.7-alpha already published and verified; leaving the existing version unchanged."
+            exit 0
+          fi
           gh release create v0.0.7-alpha build/release/* --target "$GITHUB_SHA" --prerelease --title "v0.0.7-alpha Full Multimode" --notes "Experimental FM, DMR, P25, NXDN, YSF, M17 and D-STAR donor-based build with VK2FOX branding and matching native UI simulator. Host-tested only; RF and hardware unverified. 1024 legacy contacts/channels; expanded FFCT storage and prior full future-home layout not yet ported. Back up firmware, calibration and codeplug; do not install over expanded projects without a verified recovery plan. HTTP, SFR, satellite, monitor scan and CW omitted in this profile. Matching donor CPS still required for new modes. GPL-3.0 donor and MIT RadioFoundry notices and corresponding prepared source included."
       - uses: actions/upload-artifact@v4
         if: always()
