@@ -5,6 +5,7 @@ on:
       - 'tools/build_multimode_firmware.py'
       - 'tools/prepare_multimode_brand.py'
       - 'tools/build_multimode_sim.py'
+      - 'tools/brand_public_links.py'
       - 'tools/package_multimode_release.py'
       - 'upstream/dm32-nxdn-p25'
       - '.github/workflows/multimode-firmware.yml'

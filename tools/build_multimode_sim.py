@@ -11,7 +11,7 @@ shutil.copy2(here/"simulator/wasm_bridge.c",host/"vk_browser.c")
 mk=host/"vk-browser.mk"
 mk.write_text("""include Makefile
 vk-browser: vk_browser.c $(UIDEPS) $(CJK)
-\temcc $(UIFLAGS) """+flags+""" -O1 vk_browser.c $(UIAPP) $(CJK) $(CORE)/dstar/dstar_codeplug.c -sUSE_ZLIB=1 -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sNO_EXIT_RUNTIME=1 -sEXPORTED_FUNCTIONS='["_vk_reset","_vk_key","_vk_error","_vk_frame"]' -sEXPORTED_RUNTIME_METHODS='["ccall","UTF8ToString"]' -o $(VK_OUT)/radio-ui.mjs
+\temcc $(UIFLAGS) """+flags+""" -O1 vk_browser.c $(UIAPP) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c -sUSE_ZLIB=1 -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sNO_EXIT_RUNTIME=1 -sEXPORTED_FUNCTIONS='["_vk_reset","_vk_key","_vk_error","_vk_frame"]' -sEXPORTED_RUNTIME_METHODS='["ccall","UTF8ToString"]' -o $(VK_OUT)/radio-ui.mjs
 """)
 subprocess.run(["make","-f",str(mk),"vk-browser","VK_OUT="+str(out)],cwd=host,check=True)
 for n in ("radio-ui.mjs","radio-ui.wasm"):

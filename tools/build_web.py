@@ -68,6 +68,7 @@ def build(out):
         shutil.copy2(ROOT/"web-flasher/loader.js",staged/"loader.js")
         shutil.copy2(ROOT/"web-suite/hamhub-theme.css",staged/"hamhub-theme.css")
         (staged/"engine-info.json").write_text(json.dumps({"engine":"RadioWorks v1.3.0 with VK2FOX interface","frankenfirmware_write_supported":False,"firmware_release_included":True},indent=2))
+        run(sys.executable,str(ROOT/"tools/brand_public_links.py"),str(staged))
         # Only verified published firmware images are staged; no private dumps.
         for p in staged.rglob("*"):
             if p.is_file() and p.stat().st_size>25*1024*1024: raise RuntimeError("Cloudflare asset too large: "+str(p))
