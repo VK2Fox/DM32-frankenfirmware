@@ -61,7 +61,9 @@ static void vk_card(int x,int y,int w,int h,color_t c)
 }
 """)
 # Keep the native channel/talk/mode renderers, including their call-sign and mode-specific fields.
-# Add frequencies only on ordinary idle saved channels with sufficient spare space.
+# Add frequencies only on conventional transmit-capable digital idle memory channels.
+# FM retains its native active-frequency display; trunking retains its live control/traffic state.
+# RX-only channels retain the native warning without an extra TX field.
 old="\t\tdraw_place(v, s);"
 if s.count(old)!=1:raise RuntimeError("Native home branch changed")
 s=s.replace(old,"""        if(vk_modern()){
@@ -75,6 +77,13 @@ home=s[a:z]
 old="\t\tdraw_activity(v, s);"
 if home.count(old)!=1:raise RuntimeError("Native activity marker changed")
 home=home.replace(old,"""        if(vk_modern() && !v->vfo && !s->entry && v->state==RS_IDLE &&
+           v->ch.mode!=RADIO_MODE_FM && !v->ch.rx_only && v->ch.tx_hz!=0 &&
+#if CONFIG_P25_TRUNK
+           v->ch.kind!=CODEPLUG_KIND_P25_TRUNK &&
+#endif
+#if CONFIG_DMR_TRUNK
+           v->t3.sys==0 &&
+#endif
            ui_layout.activity_h>=2*(ui_layout.small->h+3)+ui_layout.medium->h+2*ui_layout.small->h+6){
             int ay=ui_layout.activity_y,ah=ui_layout.activity_h;
             int h=ui_layout.small->h+3,w=gfx_width();
@@ -82,7 +91,7 @@ home=home.replace(old,"""        if(vk_modern() && !v->vfo && !s->entry && v->st
             vk_card(0,ay,w,2*h,RGB565(19,30,45));
             for(int n=0;n<2;n++){
                 sb_init(&fb,freq,sizeof freq);
-                if(n&&v->ch.rx_only)sb_str(&fb,"RX only");else sb_freq(&fb,n?v->ch.tx_hz:v->ch.rx_hz);
+                sb_freq(&fb,n?v->ch.tx_hz:v->ch.rx_hz);
                 gfx_text(ui_layout.small,3,ay+n*h+1,n?"TX":"RX",ui_col.dim);
                 gfx_text(ui_layout.small,w-3-gfx_text_width(ui_layout.small,freq),ay+n*h+1,freq,ui_col.fg);
             }
