@@ -4,6 +4,7 @@ import hashlib,json,pathlib,re,sys,urllib.request
 REPO="VK2Fox/DM32-frankenfirmware"
 BASE="https://api.github.com/repos/"+REPO+"/releases"
 known={
+ "v0.0.9-alpha":("Experimental alpha — hardware unverified","Centered futuristic dark portrait layout, cyan accents, native mode controls and modern menu cards. 1024 legacy contacts/channels."),
  "v0.0.8-alpha":("Experimental alpha — hardware unverified","Futuristic VK2FOX portrait dark cards and idle RX/TX panel with native full multimode functions. 1024 legacy contacts/channels; expanded FFCT not integrated."),
  "v0.0.7-alpha":("Experimental alpha — hardware unverified","Full multimode FM/DMR/P25/NXDN/YSF/M17/D-STAR. Donor codeplug, 1024 legacy contacts and channels; expanded FFCT not integrated. Matching CPS required for new modes."),
  "v0.0.6-alpha":("Experimental alpha — hardware unverified","Future-style dark home and list cards, Frankenfox default startup logo, native RadioFoundry settings and mapped DMR contacts."),

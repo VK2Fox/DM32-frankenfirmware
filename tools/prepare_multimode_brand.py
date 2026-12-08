@@ -107,4 +107,22 @@ s=s.replace(old,"if(vk_modern())vk_card(0,ry+1,w,row_h-2,bg);else "+old,1)
 old="\t\tif (focus) {\n\t\t\tcolor_t bg = (it.flags & UI_ITEM_EDIT)"
 if s.count(old)!=1:raise RuntimeError("Native list focus changed")
 s=s.replace(old,"\t\tif(!focus && vk_modern())vk_card(0,ry+1,w,row_h-2,RGB565(19,30,45));\n"+old,1)
+# Make the standard dark layout genuinely distinct, including the actual 220x310 LCD.
+# Use the native centered layout path (with its existing text-fit/temporary marker logic).
+a=s.index("static bool centered_home(void)")
+z=s.index("}",a)
+part=s[a:z]
+if "return " not in part:raise RuntimeError("Centered layout marker changed")
+part=part.replace("return ","return (gfx_bpp()!=1 && gfx_width()>=220 && gfx_height()>=300 && ui_theme==UI_THEME_DARK && ui_style==UI_STYLE_RADIOFOUNDRY) || ",1)
+s=s[:a]+part+s[z:]
+# Apply default cyan accent to dark theme without overriding explicitly selected colors.
+old="if (a != UI_ACCENT_DEFAULT) {"
+if s.count(old)==1:s=s.replace(old,"if (a != UI_ACCENT_DEFAULT || ui_theme == UI_THEME_DARK) {",1)
+# Match the original VK palette for the normal dark theme's borders and hint surfaces.
+s=s.replace("ui_col.line = RGB565(72, 72, 72);","ui_col.line = ui_theme == UI_THEME_DARK ? RGB565(43,60,80) : RGB565(72,72,72);")
+s=s.replace("ui_col.hint_bg = RGB565(32, 32, 32);","ui_col.hint_bg = ui_theme == UI_THEME_DARK ? RGB565(19,30,45) : RGB565(32,32,32);")
+# Increase card distinction without moving native controls or adding phantom menu items.
+s=s.replace("if(vk_modern())vk_card(0,ry+1,w,row_h-2,bg);else gfx_fill(0, ry, w, row_h, bg);","if(vk_modern()){vk_card(0,ry+1,w,row_h-2,bg);gfx_fill(0,ry+3,3,row_h-6,ui_col.fg);}else gfx_fill(0, ry, w, row_h, bg);")
+s=s.replace("vk_card(0,ui_layout.channel_y,gfx_width(),ui_layout.chips_y+ui_layout.small->h-ui_layout.channel_y,RGB565(19,30,45));","vk_card(0,ui_layout.channel_y,gfx_width(),ui_layout.chips_y+ui_layout.small->h-ui_layout.channel_y,RGB565(19,30,45));\n            gfx_hline(3,ui_layout.channel_y-2,gfx_width()-6,ui_col.chnum);")
 p.write_text(s)
+

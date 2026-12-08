@@ -2,12 +2,16 @@
 """Install published browser engine into site if built; fallback UI remains available."""
 import pathlib,sys,urllib.request,tarfile,io,hashlib
 out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-url="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/v0.0.8-alpha/dm32-vk-ui-v8.tar.gz"
+base="https://github.com/VK2Fox/DM32-frankenfirmware/releases/download/"
 try:
- try:
-  with urllib.request.urlopen(url,timeout=60) as r:data=r.read(25*1024*1024+1)
- except Exception:
-  with urllib.request.urlopen(url.replace("v0.0.8-alpha","v0.0.7-alpha").replace("v8.tar.gz","v7.tar.gz"),timeout=60) as r:data=r.read(25*1024*1024+1)
+ # Match the latest published multimode version from the already verified catalogue.
+ import json,re
+ cat=json.loads((out.parent/"engine/firmware/releases.json").read_text())
+ row=next(r for r in cat["releases"] if r["installable"])
+ tag=row["tag"];m=re.fullmatch(r"v0\.0\.(\d+)-alpha",tag)
+ if not m or int(m[1])<7:raise ValueError("No matching multimode simulator")
+ url=base+tag+"/dm32-vk-ui-v"+m[1]+".tar.gz"
+ with urllib.request.urlopen(url,timeout=60) as r:data=r.read(25*1024*1024+1)
  if len(data)>25*1024*1024:raise ValueError("oversized browser package")
  with tarfile.open(fileobj=io.BytesIO(data),mode="r:gz") as t:
   expected={"radio-ui.mjs","radio-ui.wasm","LICENSE.txt","DONOR-GPL-3.0.txt","release.json","SHA256SUMS.txt"}
@@ -20,6 +24,8 @@ try:
   sums=dict((name,digest) for digest,name in (l.split() for l in files["SHA256SUMS.txt"].decode().splitlines()))
   for n in expected-{"SHA256SUMS.txt"}:
    if hashlib.sha256(files[n]).hexdigest()!=sums.get(n):raise ValueError("Digest mismatch")
+  info=json.loads(files["release.json"])
+  if info["version"]!=tag or info["source_commit"]!=row["source_commit"]:raise ValueError("Simulator/firmware mismatch")
   for n,d in files.items():(out/n).write_bytes(d)
  print("Published browser UI installed")
 except Exception as e:print("Native UI browser engine not available; no substitute simulator will be shown:",e)
