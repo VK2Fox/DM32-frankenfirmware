@@ -48,7 +48,7 @@ function draw(){
  }else{
   screen.append(el("div",p,"screen-title"));
   if(p==="About"||p==="Codeplug"){
-   const lines=p==="About"?["VK2FOX Frankenfirmware",future?"Proposed interface":"v0.0.4-alpha model","Based on RadioFoundry","DM32UV • simulator"]:["Channels: 1,024","Contact slots: "+(ready?"20,000":"1,024"),"Ext header: "+(ready?"FFCT v1":"not initialized"),"Mapped mode: DMR","Demo records: "+contacts(rows,ready).length];
+   const lines=p==="About"?["VK2FOX FrankenFox",future?"Proposed interface":"v0.0.4-alpha model","Based on RadioFoundry","DM32UV • simulator"]:["Channels: 1,024","Contact slots: "+(ready?"20,000":"1,024"),"Ext header: "+(ready?"FFCT v1":"not initialized"),"Mapped mode: DMR","Demo records: "+contacts(rows,ready).length];
    lines.forEach(x=>screen.append(el("div",x,"line")));
   }else{
    const a=items();page().i=Math.max(0,Math.min(page().i,a.length-1));const start=Math.max(0,Math.min(page().i-3,a.length-7));

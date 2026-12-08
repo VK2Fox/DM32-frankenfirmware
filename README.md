@@ -1,4 +1,4 @@
-# DM32 Frankenfirmware
+# DM32 FrankenFox
 Experimental Baofeng DM-32UV integration. Priorities: expanded contacts and channels, multimode operation and unified CPS.
 
 ## Development
