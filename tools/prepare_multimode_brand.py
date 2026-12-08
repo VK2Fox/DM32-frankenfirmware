@@ -124,5 +124,26 @@ s=s.replace("ui_col.hint_bg = RGB565(32, 32, 32);","ui_col.hint_bg = ui_theme ==
 # Increase card distinction without moving native controls or adding phantom menu items.
 s=s.replace("if(vk_modern())vk_card(0,ry+1,w,row_h-2,bg);else gfx_fill(0, ry, w, row_h, bg);","if(vk_modern()){vk_card(0,ry+1,w,row_h-2,bg);gfx_fill(0,ry+3,3,row_h-6,ui_col.fg);}else gfx_fill(0, ry, w, row_h, bg);")
 s=s.replace("vk_card(0,ui_layout.channel_y,gfx_width(),ui_layout.chips_y+ui_layout.small->h-ui_layout.channel_y,RGB565(19,30,45));","vk_card(0,ui_layout.channel_y,gfx_width(),ui_layout.chips_y+ui_layout.small->h-ui_layout.channel_y,RGB565(19,30,45));\n            gfx_hline(3,ui_layout.channel_y-2,gfx_width()-6,ui_col.chnum);")
+# The donor's persisted style value zero is Pink. Keep the stored IDs stable,
+# but make zero the VK2FOX standard layout (including existing zero records).
+# Explicit selections of other themes and styles remain available.
 p.write_text(s)
+# Swap symbolic style IDs, not storage layout. Native menus and tests use the
+# symbols, while old zero-valued settings now select the branded default.
+h=p.parent/"ui_screens.h"
+# Find the actual enum declaration in the prepared source, not a guessed path.
+matches=[]
+for q in (root/"core").rglob("*.h"):
+ t=q.read_text(errors="replace")
+ if "enum { UI_STYLE_PINK, UI_STYLE_RADIOFOUNDRY, UI_STYLE_CENTERED, UI_STYLE_FACTORY, UI_STYLE_COUNT };" in t:matches.append(q)
+if len(matches)!=1:raise RuntimeError("Expected exactly one visual-style enum")
+q=matches[0];t=q.read_text()
+q.write_text(t.replace("enum { UI_STYLE_PINK, UI_STYLE_RADIOFOUNDRY, UI_STYLE_CENTERED, UI_STYLE_FACTORY, UI_STYLE_COUNT };","enum { UI_STYLE_RADIOFOUNDRY, UI_STYLE_PINK, UI_STYLE_CENTERED, UI_STYLE_FACTORY, UI_STYLE_COUNT };"))
+# Ensure menu labels match the new semantics; the menu uses a separate values array.
+for q in (root/"core/ui").glob("*.c"):
+ t=q.read_text()
+ # Preserve translation keys and choice order; only change the standard English label.
+ t2=t.replace('"RadioFoundry", "Centered Home"','"VK2FOX Modern", "Centered Home"')
+ if t2!=t:q.write_text(t2)
+
 
